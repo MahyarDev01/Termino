@@ -1,2 +1,2 @@
 # Termino
-University Project
+## University Team Project
