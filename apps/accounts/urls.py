@@ -6,8 +6,6 @@ app_name = 'accounts'
 urlpatterns = [
     # Mahyar
     path('register/', register_views.register_view, name='register'),
-
-    # Melika
     path('login/', login_views.login_view, name='login'),
     path('logout/', login_views.logout_view, name='logout'),
 
