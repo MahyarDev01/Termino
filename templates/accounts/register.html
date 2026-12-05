@@ -1,0 +1,15 @@
+<!--
+TODO (مهیار):
+یک فرم زیبا و راست‌چین (RTL) برای ثبت‌نام در سامانه طراحی کن:
+- متد فرم POST و دارای {% csrf_token %} باشد.
+- فیلدهای ورودی با نام‌های دقیق زیر:
+  1. name="first_name" (نام)
+  2. name="last_name" (نام خانوادگی)
+  3. name="student_or_staff_id" (شماره دانشجویی یا پرسنلی)
+  4. name="national_code" (کد ملی - ۱۰ رقمی)
+  5. name="phone_number" (شماره موبایل - ۱۱ رقمی)
+  6. name="role" (منوی کشویی select با گزینه‌های: student, professor, staff, president)
+  7. name="password" (رمز عبور)
+  8. name="confirm_password" (تکرار رمز عبور)
+- بالای فرم پیام‌های Django messages را نمایش بده و پایین فرم یک لینک به صفحه ورود ({% url 'accounts:login' %}) بگذار.
+-->
