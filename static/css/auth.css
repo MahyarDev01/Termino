@@ -1,0 +1,269 @@
+:root {
+    /* حالت شب (Default) */
+    --bg-main: #090d16;
+    --bg-card: #111827;
+    --bg-input: #1f2937;
+    --primary: #6D28D9;
+    --primary-hover: #7c3aed;
+    --accent: #22C55E;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --border-color: #374151;
+    --danger: #ef4444;
+    --info: #3b82f6;
+    --banner-gradient: linear-gradient(135deg, #311068 0%, #0f0a2d 100%);
+}
+
+body.light-mode {
+    /* حالت روز */
+    --bg-main: #f5f3ff;
+    --bg-card: #ffffff;
+    --bg-input: #f9fafb;
+    --primary: #6D28D9;
+    --primary-hover: #5b21b6;
+    --accent: #15803d;
+    --text-primary: #1e1b4b;
+    --text-secondary: #4b5563;
+    --border-color: #e5e7eb;
+    --danger: #b91c1c;
+    --info: #1d4ed8;
+    --banner-gradient: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Vazirmatn', Tahoma, sans-serif;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    direction: rtl;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1.5rem;
+    transition: background-color 0.3s, color 0.3s;
+    background-image: radial-gradient(circle at top right, rgba(109, 40, 217, 0.12), transparent 45%),
+                      radial-gradient(circle at bottom left, rgba(34, 197, 94, 0.08), transparent 45%);
+}
+
+/* کانتینر اصلی دو ستونه */
+.auth-wrapper {
+    display: flex;
+    width: 100%;
+    max-width: 960px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+/* دکمه سوییچ شب و روز */
+.theme-toggle-btn {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-color);
+    padding: 0.5rem 1rem;
+    border-radius: 30px;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 100;
+    transition: all 0.2s;
+}
+
+body.light-mode .theme-toggle-btn {
+    background: rgba(109, 40, 217, 0.08);
+}
+
+.theme-toggle-btn:hover {
+    transform: scale(1.05);
+}
+
+/* ستون معرفی سامانه (سمت راست) */
+.auth-banner {
+    flex: 1;
+    background: var(--banner-gradient);
+    padding: 3.5rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    border-left: 1px solid var(--border-color);
+}
+
+.brand-logo-img {
+    width: 120px;
+    height: auto;
+    margin-bottom: 1rem;
+}
+
+.brand-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: #ddd6fe;
+    width: fit-content;
+    margin-bottom: 1.5rem;
+}
+
+.auth-banner h1 {
+    font-size: 1.9rem;
+    margin-bottom: 0.8rem;
+    line-height: 1.4;
+    color: #ffffff;
+}
+
+.auth-banner p {
+    color: #ddd6fe;
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+.banner-features {
+    list-style: none;
+    margin-top: 2rem;
+}
+
+.banner-features li {
+    margin-bottom: 0.8rem;
+    font-size: 0.88rem;
+    color: #f3f4f6;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.banner-features li::before {
+    content: "✔";
+    color: #34d399;
+    font-weight: bold;
+}
+
+/* ستون فرم‌ها (سمت چپ) */
+.auth-form-section {
+    flex: 1.15;
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+}
+
+.form-header h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.form-header p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+/* فیلدهای فرم */
+.form-group {
+    margin-bottom: 1.1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    transition: all 0.2s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.15);
+}
+
+/* دکمه ارسال */
+.btn-submit {
+    width: 100%;
+    padding: 0.85rem;
+    background-color: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btn-submit:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+/* پیام‌ها */
+.messages-box {
+    list-style: none;
+    margin-bottom: 1.2rem;
+}
+
+.alert {
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+}
+
+.alert-error { background: rgba(239, 68, 68, 0.12); border: 1px solid var(--danger); color: var(--danger); }
+.alert-success { background: rgba(34, 197, 94, 0.12); border: 1px solid var(--accent); color: var(--accent); }
+
+/* پابرگ فرم */
+.auth-footer-links {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.82rem;
+}
+
+.auth-footer-links a {
+    color: #a78bfa;
+    text-decoration: none;
+}
+
+body.light-mode .auth-footer-links a {
+    color: var(--primary);
+}
+
+.auth-footer-links a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .auth-banner { display: none; }
+    .auth-form-section { padding: 3rem 1.5rem; }
+}

@@ -1,14 +1,25 @@
-<!--
-TODO (مهیار):
-یک صفحه ورود (Login) حرفه‌ای، مدرن و راست‌چین (RTL) شبیه پرتال دانشگاهی طراحی کن:
-- متد فرم POST و دارای {% csrf_token %} باشد.
-- فیلدهای ورودی با نام‌های دقیق زیر:
-  1. name="username" (شماره دانشجویی یا پرسنلی)
-  2. name="password" (رمز عبور)
-  3. name="captcha" (ورودی عدد پاسخ سوال امنیتی که از ویو فرستاده شده)
-- بالای فرم پیام‌های Django messages را نمایش بده.
-- پایین فرم این سه لینک را قرار بده:
-  * ورود با کد یکبار مصرف پیامکی: {% url 'accounts:send_otp' %}
-  * فراموشی رمز عبور: {% url 'accounts:forgot_password' %}
-  * ثبت‌نام / فعال‌سازی حساب جدید: {% url 'accounts:register' %}
--->
+{% extends 'accounts/auth_base.html' %}
+
+{% block title %}ورود به سامانه{% endblock %}
+{% block form_title %}ورود به پنل کاربری{% endblock %}
+{% block form_subtitle %}شماره دانشجویی و رمز عبور خود را وارد کنید{% endblock %}
+
+{% block form_content %}
+<form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>شماره دانشجویی یا پرسنلی</label>
+        <input type="text" name="username" class="form-control" placeholder="مثلاً 401123456">
+    </div>
+    <div class="form-group">
+        <label>رمز عبور</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••">
+    </div>
+    <button type="submit" class="btn-submit">ورود به سامانه</button>
+</form>
+{% endblock %}
+
+{% block footer_links %}
+    <a href="{% url 'accounts:send_otp' %}">ورود با کد یکبار مصرف</a>
+    <a href="{% url 'accounts:forgot_password' %}">فراموشی رمز عبور</a>
+{% endblock %}

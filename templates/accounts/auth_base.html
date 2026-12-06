@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ورود به سامانه{% endblock %} | پرتال آموزشی ترمینو</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- دکمه تغییر تم شب و روز -->
+    <button class="theme-toggle-btn" id="themeToggle">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">حالت شب</span>
+    </button>
+
+    <div class="auth-wrapper">
+        <!-- ستون سمت راست: معرفی سامانه و لوگو -->
+        <div class="auth-banner">
+            <div>
+                <!-- قرار دادن لوگو (مطمئن شو عکس رو با اسم logo.png توی static/image/ گذاشتی) -->
+                <img src="{% static 'image/logo.png' %}" alt="ترمینو" class="brand-logo-img">
+                <br>
+                <span class="brand-badge">🎓 سامانه جامع دانشگاهی</span>
+                <h1>پرتال آموزشی و مالی ترمینو</h1>
+                <p>دسترسی یکپارچه دانشجویان، اساتید و کادر آموزش به انتخاب واحد هوشمند، برنامه هفتگی و امور شهریه.</p>
+                
+                <ul class="banner-features">
+                    <li>انتخاب واحد آنلاین با بررسی خودکار تداخل زمانی</li>
+                    <li>مشاهده برنامه کلاسی و امتحانات پایان ترم</li>
+                    <li>پرداخت الکترونیکی شهریه و مدیریت امور مالی</li>
+                </ul>
+            </div>
+            <div style="font-size: 0.8rem; color: #ddd6fe;">
+                نسخه ۱.۰ — پروژه تیمی دانشگاهی
+            </div>
+        </div>
+
+        <!-- ستون سمت چپ: فرم اختصاصی هر صفحه -->
+        <div class="auth-form-section">
+            <div class="form-header">
+                <h2>{% block form_title %}عنوان صفحه{% endblock %}</h2>
+                <p>{% block form_subtitle %}{% endblock %}</p>
+            </div>
+
+            {% if messages %}
+                <ul class="messages-box">
+                    {% for message in messages %}
+                        <li class="alert alert-{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% block form_content %}{% endblock %}
+
+            <div class="auth-footer-links">
+                {% block footer_links %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- اسکریپت جاوا اسکریپت برای سوییچ تم و ذخیره در LocalStorage -->
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        const body = document.body;
+
+        // چک کردن انتخاب قبلی کاربر
+        if (localStorage.getItem('theme') === 'light') {
+            body.classList.add('light-mode');
+            themeIcon.innerText = '☀️';
+            themeText.innerText = 'حالت روز';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            
+            if (body.classList.contains('light-mode')) {
+                localStorage.setItem('theme', 'light');
+                themeIcon.innerText = '☀️';
+                themeText.innerText = 'حالت روز';
+            } else {
+                localStorage.setItem('theme', 'dark');
+                themeIcon.innerText = '🌙';
+                themeText.innerText = 'حالت شب';
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
