@@ -15,5 +15,4 @@ urlpatterns = [
 
     # Sana
     path('password/forgot/', password_views.forgot_password_view, name='forgot_password'),
-    path('password/change/', password_views.change_password_view, name='change_password'),
 ]
