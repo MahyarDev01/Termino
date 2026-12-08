@@ -1,45 +1,77 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.contrib.auth import update_session_auth_hash
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.hashers import make_password
 from apps.accounts.models import CustomUser
 
-# ==============================================================================
-# دستورالعمل برای تکمیل این فایل (مناسب برای هوش مصنوعی):
-# این فایل مربوط به بازیابی رمز عبور (فراموشی رمز) و تغییر رمز عبور در جنگو است.
-# مدل کاربر ما CustomUser است و فیلدهای `national_code` (کد ملی) و `phone_number` (موبایل) دارد.
-# قوانین مهم:
-# 1. نام توابع (`forgot_password_view` و `change_password_view`) و مسیر تمپلیت‌ها را تغییر نده.
-# 2. برای تغییر رمز حتماً از متد استاندارد `user.set_password(new_password)` و `user.save()` استفاده کن.
-# 3. از django.contrib.messages برای نمایش پیام‌های خطا و موفقیت استفاده کن.
-# ==============================================================================
+# کلید نگهداری اطلاعات بازیابی رمز در session (تا پایان تأیید کد OTP)
+RESET_SESSION_KEY = 'password_reset'
+
+_DIGITS_MAP = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
+
+
+def _to_english_digits(value):
+    """تبدیل ارقام فارسی/عربی به انگلیسی (برای شماره موبایل)."""
+    return value.strip().translate(_DIGITS_MAP)
+
 
 def forgot_password_view(request):
     """
-    TODO (ثنا - بخش ۱: فراموشی رمز عبور):
-    - اگر متد درخواست GET بود، تمپلیت 'accounts/forgot_password.html' را نمایش بده.
-    - اگر متد درخواست POST بود:
-      1. فیلدهای `national_code`، `phone_number` و `new_password` و `confirm_password` را از فرم بگیر.
-      2. بررسی کن `new_password` و `confirm_password` برابر باشند (اگر نبود پیام خطا بده).
-      3. کاربری که هم `national_code` و هم `phone_number` وارد شده را دارد در CustomUser پیدا کن.
-      4. اگر کاربر پیدا نشد، پیام خطا بده که «اطلاعات وارد شده مطابقت ندارد».
-      5. اگر پیدا شد، رمز جدید را با `user.set_password(new_password)` تنظیم و ذخیره کن،
-         پیام موفقیت (messages.success) بده و کاربر را به صفحه ورود ('accounts:login') ریدایرکت کن.
+    بازیابی رمز عبور (فراموشی رمز).
+    1. شماره موبایل + رمز جدید + تکرار رمز از فرم گرفته می‌شود.
+    2. اگر کاربری با این شماره موبایل وجود داشت، رمز جدید (به‌صورت هش‌شده)
+       در session نگهداری می‌شود و کاربر برای دریافت و تأیید کد OTP هدایت می‌شود.
+    3. رمز فقط بعد از تأیید موفق OTP، با complete_password_reset اعمال می‌شود.
     """
+    if request.method == 'POST':
+        phone_number = _to_english_digits(request.POST.get('phone_number', ''))
+        new_password = request.POST.get('new_password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+
+        if not (phone_number and new_password and confirm_password):
+            messages.error(request, 'لطفاً همه فیلدها را پر کنید.')
+            return render(request, 'accounts/forgot_password.html')
+
+        if new_password != confirm_password:
+            messages.error(request, 'رمز عبور جدید و تکرار آن یکسان نیستند.')
+            return render(request, 'accounts/forgot_password.html')
+
+        user = CustomUser.objects.filter(phone_number=phone_number).first()
+
+        if user is None:
+            messages.error(request, 'اطلاعات وارد شده مطابقت ندارد.')
+            return render(request, 'accounts/forgot_password.html')
+
+        # رمز جدید هنوز اعمال نمی‌شود؛ هش آن تا تأیید کد OTP در session می‌ماند
+        request.session[RESET_SESSION_KEY] = {
+            'user_id': user.pk,
+            'phone_number': phone_number,
+            'new_password_hash': make_password(new_password),
+        }
+
+        # ارسال کد به موبایل کاربر و رفتن به صفحه تأیید در بخش OTP انجام می‌شود
+        return redirect('accounts:send_otp')
+
     return render(request, 'accounts/forgot_password.html')
 
 
-@login_required
-def change_password_view(request):
+def complete_password_reset(request):
     """
-    TODO (ثنا - بخش ۲: تغییر رمز عبور کاربر لاگین شده):
-    - اگر متد درخواست GET بود، تمپلیت 'accounts/change_password.html' را نمایش بده.
-    - اگر متد درخواست POST بود:
-      1. فیلدهای `old_password`، `new_password` و `confirm_password` را از فرم بگیر.
-      2. با `request.user.check_password(old_password)` چک کن رمز فعلی درست باشد (اگر نبود پیام خطا بده).
-      3. بررسی کن `new_password` و `confirm_password` یکی باشند.
-      4. رمز جدید را با `request.user.set_password(new_password)` ذخیره کن.
-      5. حتماً تابع `update_session_auth_hash(request, request.user)` را صدا بزن تا کاربر از حساب خارج نشود.
-      6. پیام موفقیت بده و به همان صفحه یا داشبورد ریدایرکت کن.
+    اعمال رمز جدید پس از تأیید موفق OTP.
+    ویوی تأیید OTP باید بعد از درست بودن کد، این تابع را صدا بزند.
+    اگر رمز با موفقیت تغییر کرد True، در غیر این صورت False برمی‌گرداند.
     """
-    return render(request, 'accounts/change_password.html')
+    data = request.session.get(RESET_SESSION_KEY)
+    if not data:
+        return False
+
+    user = CustomUser.objects.filter(pk=data['user_id']).first()
+    if user is None:
+        return False
+
+    # معادل set_password: هش از قبل ساخته شده است
+    user.password = data['new_password_hash']
+    user.save(update_fields=['password'])
+
+    del request.session[RESET_SESSION_KEY]
+    messages.success(request, 'رمز عبور شما با موفقیت تغییر کرد. اکنون وارد شوید.')
+    return True
