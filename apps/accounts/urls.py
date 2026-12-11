@@ -10,9 +10,8 @@ urlpatterns = [
     path('logout/', login_views.logout_view, name='logout'),
 
     # Adrina
-    path('otp/send/', otp_views.send_otp_view, name='send_otp'),
     path('otp/verify/', otp_views.verify_otp_view, name='verify_otp'),
-
+    path('otp/resend/', otp_views.resend_otp_view, name='resend_otp'),
+    
     # Sana
-    path('password/forgot/', password_views.forgot_password_view, name='forgot_password'),
-]
+    path('password/forgot/', password_views.forgot_password_view, name='forgot_password'),]

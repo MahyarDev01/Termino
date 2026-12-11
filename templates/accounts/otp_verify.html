@@ -1,144 +1,100 @@
 {% extends 'accounts/auth_base.html' %}
 
-{% block title %}
-تأیید شماره همراه
-{% endblock %}
-
-{% block form_title %}
-تأیید شماره همراه
-{% endblock %}
-
-{% block form_subtitle %}
-کد تأیید ارسال‌شده به شماره همراه خود را وارد کنید.
-{% endblock %}
+{% block title %}تأیید شماره همراه{% endblock %}
+{% block form_title %}تأیید شماره همراه{% endblock %}
+{% block form_subtitle %}کد تأیید ۶ رقمی ارسال‌شده را وارد کنید{% endblock %}
 
 {% block form_content %}
-
-<form method="POST">
+<form method="POST" autocomplete="off" style="margin-top: 1.5rem;">
     {% csrf_token %}
 
     <div class="form-group">
-        <label for="otp_code">کد تأیید</label>
-
         <input
             type="text"
             id="otp_code"
             name="otp_code"
             class="form-control"
-            placeholder="کد ۶ رقمی را وارد کنید"
+            placeholder="کد ۶ رقمی"
             maxlength="6"
             minlength="6"
             inputmode="numeric"
-            pattern="[0-9۰-۹]{6}"
             autocomplete="one-time-code"
             required
+            autofocus
         >
     </div>
 
     <div class="otp-timer-container">
-        <p>
-            زمان باقی‌مانده:
-            <span id="timer">02:00</span>
-        </p>
+        <p id="timer-box">زمان باقی‌مانده: <span id="timer">02:00</span></p>
+        <div id="resend-box" style="display: none;">
+            <span style="color: var(--danger); font-size: 0.85rem;">کد منقضی شد.</span>
+            <a href="{% url 'accounts:resend_otp' %}" class="resend-link">ارسال مجدد کد</a>
+        </div>
     </div>
 
-    <div id="expired-message" style="display: none;">
-        زمان اعتبار کد به پایان رسیده است.
-    </div>
-
-    <button
-        type="submit"
-        id="verify-button"
-        class="btn-submit"
-    >
-        تأیید کد
-    </button>
-
+    <button type="submit" id="verify-button" class="btn-submit">تأیید کد</button>
 </form>
-
 {% endblock %}
 
+{% block footer_links %}
+    <a href="{% url 'accounts:login' %}">بازگشت به صفحه ورود</a>
+{% endblock %}
 
 {% block extra_css %}
-
 <style>
-    .otp-timer-container {
-        text-align: center;
-        margin: 20px 0;
-        font-size: 15px;
-    }
-
-    #timer {
-        font-weight: bold;
-        direction: ltr;
-        display: inline-block;
-    }
-
-    #expired-message {
-        text-align: center;
-        color: #dc3545;
-        margin: 15px 0;
-        font-size: 14px;
-    }
-
-    #otp_code {
-        text-align: center;
-        letter-spacing: 8px;
-        font-size: 20px;
-    }
+    .otp-timer-container { text-align: center; margin: 1.2rem 0; font-size: 0.9rem; color: var(--text-secondary); }
+    #timer { font-weight: bold; direction: ltr; display: inline-block; color: #a78bfa; }
+    #otp_code { text-align: center; letter-spacing: 0.6rem; font-size: 1.3rem; font-weight: bold; direction: ltr; }
+    .resend-link { color: #a78bfa; font-weight: bold; text-decoration: none; margin-right: 0.4rem; }
+    .resend-link:hover { text-decoration: underline; }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
-
 {% endblock %}
 
-
 {% block extra_js %}
-
+{{ remaining_time|default:120|json_script:"remaining-time-data" }}
 <script>
-    // زمان اولیه تایمر بر حسب ثانیه
-    let remainingTime = 120;
-
-    // دریافت عناصر HTML
+    let remainingTime = Number(JSON.parse(document.getElementById("remaining-time-data").textContent));
+    const timerBox = document.getElementById("timer-box");
     const timerElement = document.getElementById("timer");
-    const expiredMessage = document.getElementById("expired-message");
+    const resendBox = document.getElementById("resend-box");
     const verifyButton = document.getElementById("verify-button");
     const otpInput = document.getElementById("otp_code");
 
-    // نمایش زمان به صورت دقیقه و ثانیه
-    function updateTimer() {
+    // جلوگیری از ورود هر کاراکتری غیر از عدد (انگلیسی و فارسی)
+    otpInput.addEventListener("input", function () {
+        this.value = this.value.replace(/[^0-9۰-۹]/g, "");
+    });
 
-        let minutes = Math.floor(remainingTime / 60);
-        let seconds = remainingTime % 60;
-
-        timerElement.textContent =
-            String(minutes).padStart(2, "0") + ":" +
-            String(seconds).padStart(2, "0");
+    function showExpiredState() {
+        timerBox.style.display = "none";
+        resendBox.style.display = "block";
+        verifyButton.disabled = true;
+        otpInput.disabled = true;
     }
 
-    // اجرای اولیه تایمر
+    function updateTimer() {
+        if (remainingTime <= 0) {
+            showExpiredState();
+            return;
+        }
+        let minutes = Math.floor(remainingTime / 60);
+        let seconds = remainingTime % 60;
+        timerElement.textContent = String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    }
+
     updateTimer();
 
-    // شروع شمارش معکوس
-    const timerInterval = setInterval(function () {
-
-        remainingTime--;
-
-        updateTimer();
-
-        // پایان زمان
-        if (remainingTime <= 0) {
-
-            clearInterval(timerInterval);
-
-            timerElement.textContent = "00:00";
-
-            expiredMessage.style.display = "block";
-
-            verifyButton.disabled = true;
-            otpInput.disabled = true;
-        }
-
-    }, 1000);
-
+    if (remainingTime > 0) {
+        const timerInterval = setInterval(function () {
+            remainingTime--;
+            if (remainingTime <= 0) {
+                clearInterval(timerInterval);
+                showExpiredState();
+            } else {
+                updateTimer();
+            }
+        }, 1000);
+    }
 </script>
-
 {% endblock %}

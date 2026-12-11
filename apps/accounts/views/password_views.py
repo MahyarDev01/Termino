@@ -2,33 +2,30 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.hashers import make_password
 from apps.accounts.models import CustomUser
-
-# کلید نگهداری اطلاعات بازیابی رمز در session (تا پایان تأیید کد OTP)
-RESET_SESSION_KEY = 'password_reset'
-
-_DIGITS_MAP = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
-
-
-def _to_english_digits(value):
-    """تبدیل ارقام فارسی/عربی به انگلیسی (برای شماره موبایل)."""
-    return value.strip().translate(_DIGITS_MAP)
+from .register_views import normalize_phone
+from .otp_views import start_otp_verification, RESET_SESSION_KEY
 
 
 def forgot_password_view(request):
-    """
-    بازیابی رمز عبور (فراموشی رمز).
-    1. شماره موبایل + رمز جدید + تکرار رمز از فرم گرفته می‌شود.
-    2. اگر کاربری با این شماره موبایل وجود داشت، رمز جدید (به‌صورت هش‌شده)
-       در session نگهداری می‌شود و کاربر برای دریافت و تأیید کد OTP هدایت می‌شود.
-    3. رمز فقط بعد از تأیید موفق OTP، با complete_password_reset اعمال می‌شود.
-    """
+    if request.user.is_authenticated:
+        return redirect('/')
+
     if request.method == 'POST':
-        phone_number = _to_english_digits(request.POST.get('phone_number', ''))
+        phone_raw = request.POST.get('phone_number', '')
         new_password = request.POST.get('new_password', '')
         confirm_password = request.POST.get('confirm_password', '')
 
-        if not (phone_number and new_password and confirm_password):
+        if not (phone_raw and new_password and confirm_password):
             messages.error(request, 'لطفاً همه فیلدها را پر کنید.')
+            return render(request, 'accounts/forgot_password.html')
+
+        phone_number = normalize_phone(phone_raw)
+        if not phone_number:
+            messages.error(request, 'فرمت شماره همراه وارد شده معتبر نیست.')
+            return render(request, 'accounts/forgot_password.html')
+
+        if len(new_password) < 6:
+            messages.error(request, 'رمز عبور جدید باید حداقل ۶ کاراکتر باشد.')
             return render(request, 'accounts/forgot_password.html')
 
         if new_password != confirm_password:
@@ -36,42 +33,18 @@ def forgot_password_view(request):
             return render(request, 'accounts/forgot_password.html')
 
         user = CustomUser.objects.filter(phone_number=phone_number).first()
-
         if user is None:
-            messages.error(request, 'اطلاعات وارد شده مطابقت ندارد.')
+            messages.error(request, 'کاربری با این شماره همراه یافت نشد.')
             return render(request, 'accounts/forgot_password.html')
 
-        # رمز جدید هنوز اعمال نمی‌شود؛ هش آن تا تأیید کد OTP در session می‌ماند
         request.session[RESET_SESSION_KEY] = {
             'user_id': user.pk,
             'phone_number': phone_number,
             'new_password_hash': make_password(new_password),
         }
 
-        # ارسال کد به موبایل کاربر و رفتن به صفحه تأیید در بخش OTP انجام می‌شود
-        return redirect('accounts:send_otp')
+        start_otp_verification(request, phone_number=phone_number, purpose='password_reset')
+        messages.info(request, f'کد تأیید تغییر رمز به شماره {phone_number} ارسال شد.')
+        return redirect('accounts:verify_otp')
 
     return render(request, 'accounts/forgot_password.html')
-
-
-def complete_password_reset(request):
-    """
-    اعمال رمز جدید پس از تأیید موفق OTP.
-    ویوی تأیید OTP باید بعد از درست بودن کد، این تابع را صدا بزند.
-    اگر رمز با موفقیت تغییر کرد True، در غیر این صورت False برمی‌گرداند.
-    """
-    data = request.session.get(RESET_SESSION_KEY)
-    if not data:
-        return False
-
-    user = CustomUser.objects.filter(pk=data['user_id']).first()
-    if user is None:
-        return False
-
-    # معادل set_password: هش از قبل ساخته شده است
-    user.password = data['new_password_hash']
-    user.save(update_fields=['password'])
-
-    del request.session[RESET_SESSION_KEY]
-    messages.success(request, 'رمز عبور شما با موفقیت تغییر کرد. اکنون وارد شوید.')
-    return True
