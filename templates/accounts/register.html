@@ -1,15 +1,57 @@
-<!--
-TODO (مهیار):
-یک فرم زیبا و راست‌چین (RTL) برای ثبت‌نام در سامانه طراحی کن:
-- متد فرم POST و دارای {% csrf_token %} باشد.
-- فیلدهای ورودی با نام‌های دقیق زیر:
-  1. name="first_name" (نام)
-  2. name="last_name" (نام خانوادگی)
-  3. name="student_or_staff_id" (شماره دانشجویی یا پرسنلی)
-  4. name="national_code" (کد ملی - ۱۰ رقمی)
-  5. name="phone_number" (شماره موبایل - ۱۱ رقمی)
-  6. name="role" (منوی کشویی select با گزینه‌های: student, professor, staff, president)
-  7. name="password" (رمز عبور)
-  8. name="confirm_password" (تکرار رمز عبور)
-- بالای فرم پیام‌های Django messages را نمایش بده و پایین فرم یک لینک به صفحه ورود ({% url 'accounts:login' %}) بگذار.
--->
+{% extends 'accounts/auth_base.html' %}
+
+{% block title %}ثبت‌نام دانشجو{% endblock %}
+{% block form_title %}ایجاد حساب کاربری دانشجویی{% endblock %}
+{% block form_subtitle %}مشخصات خود را وارد کنید؛ شماره دانشجویی به صورت خودکار صادر می‌شود{% endblock %}
+
+{% block form_content %}
+<form method="POST" autocomplete="off" style="margin-top: 1.5rem;">
+    {% csrf_token %}
+
+    <!-- ردیف اول: نام و نام خانوادگی -->
+    <div style="display: flex; gap: 0.8rem;">
+        <div class="form-group" style="flex: 1;">
+            <input type="text" name="first_name" id="id_first_name" class="form-control" 
+                   placeholder="نام" value="{{ request.POST.first_name }}" required>
+        </div>
+
+        <div class="form-group" style="flex: 1;">
+            <input type="text" name="last_name" id="id_last_name" class="form-control" 
+                   placeholder="نام خانوادگی" value="{{ request.POST.last_name }}" required>
+        </div>
+    </div>
+
+    <!-- ردیف دوم: کد ملی و شماره همراه -->
+    <div style="display: flex; gap: 0.8rem;">
+        <div class="form-group" style="flex: 1;">
+            <input type="text" name="national_code" id="id_national_code" class="form-control" 
+                   maxlength="10" placeholder="کد ملی ( ده رقمی )" value="{{ request.POST.national_code }}" required>
+        </div>
+
+        <div class="form-group" style="flex: 1;">
+            <input type="tel" name="phone_number" id="id_phone_number" class="form-control" 
+                dir="rtl" style="text-align: right;"
+                maxlength="13" placeholder="شماره همراه" value="{{ request.POST.phone_number }}" required>
+        </div>
+    </div>
+
+    <!-- ردیف سوم: رمز عبور و تکرار آن -->
+    <div style="display: flex; gap: 0.8rem;">
+        <div class="form-group" style="flex: 1;">
+            <input type="password" name="password" id="id_password" class="form-control" 
+                   placeholder="رمز عبور" required>
+        </div>
+
+        <div class="form-group" style="flex: 1;">
+            <input type="password" name="confirm_password" id="id_confirm_password" class="form-control" 
+                   placeholder="تکرار رمز عبور" required>
+        </div>
+    </div>
+
+    <button type="submit" class="btn-submit">ثبت‌نام و دریافت شماره دانشجویی</button>
+</form>
+{% endblock %}
+
+{% block footer_links %}
+    <a href="{% url 'accounts:login' %}">حساب کاربری دارید؟ ورود به سامانه</a>
+{% endblock %}
