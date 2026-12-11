@@ -1,0 +1,172 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}پرتال آموزشی{% endblock %} | ترمینو</title>
+    <link rel="stylesheet" href="{% static 'css/portal.css' %}?v=2">
+    {% block extra_css %}{% endblock %}
+    <script>
+        const savedTheme = localStorage.getItem('termino-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- منوی کناری (Sidebar) -->
+    <aside class="portal-sidebar" id="portalSidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">
+                <img src="{% static 'image/logo.png' %}" alt="لوگوی ترمینو">
+            </div>
+            <div class="brand-info">
+                <h1>پرتال ترمینو</h1>
+                <span>سامانه جامع آموزشی</span>
+            </div>
+            <!-- دکمه بستن سایدبار در موبایل -->
+            <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="بستن منو">&times;</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-section-title">منوی اصلی</span>
+
+            <a href="{% url 'home' %}" class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                <span>داشبورد</span>
+            </a>
+
+            <a href="{% url 'accounts:profile' %}" class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>پروفایل کاربری</span>
+            </a>
+
+            <span class="nav-section-title">امور آموزشی و مالی</span>
+
+            <a href="#" class="nav-item disabled">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span>انتخاب واحد</span>
+                <span class="badge-soon">فاز ۳</span>
+            </a>
+
+            <a href="#" class="nav-item disabled">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                <span>امور مالی و شهریه</span>
+                <span class="badge-soon">فاز ۴</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'accounts:logout' %}" class="nav-item logout-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                <span>خروج از سامانه</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- بخش اصلی صفحه -->
+    <div class="portal-main">
+        <header class="portal-header">
+            <div class="header-right">
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="باز کردن منو">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                </button>
+                <h2 class="page-heading">{% block page_title %}داشبورد{% endblock %}</h2>
+            </div>
+
+            <div class="header-left">
+                <button type="button" class="theme-btn" id="portalThemeToggle" title="تغییر تم شب و روز">
+                    <span id="themeIcon">☀️</span>
+                </button>
+
+                <a href="{% url 'accounts:profile' %}" class="user-chip">
+                    <div class="user-avatar">
+                        {{ request.user.first_name|default:request.user.username|slice:":1" }}
+                    </div>
+                    <div class="user-meta">
+                        <span class="user-name">{{ request.user.first_name }} {{ request.user.last_name|default:request.user.username }}</span>
+                        <span class="user-role">{{ request.user.get_role_display }} • {{ request.user.username }}</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <!-- نوتیفیکیشن‌های شناور جنگو -->
+        {% if messages %}
+            <div class="toast-container" id="toastContainer">
+                {% for message in messages %}
+                    <div class="toast toast-{{ message.tags }}" role="alert">
+                        <div class="toast-content">
+                            <span>
+                                {% if 'error' in message.tags %}❌
+                                {% elif 'success' in message.tags %}✅
+                                {% elif 'warning' in message.tags %}⚠️
+                                {% else %}ℹ️{% endif %}
+                            </span>
+                            <span>{{ message }}</span>
+                        </div>
+                        <button type="button" class="toast-close" onclick="dismissToast(this.parentElement)">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- محتوای اختصاصی هر صفحه -->
+        <main class="portal-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        const themeToggleBtn = document.getElementById('portalThemeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+        updateThemeIcon(document.documentElement.getAttribute('data-theme'));
+
+        themeToggleBtn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('termino-theme', next);
+            updateThemeIcon(next);
+        });
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+        const portalSidebar = document.getElementById('portalSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openMobileMenu() {
+            portalSidebar.classList.add('open');
+            sidebarOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenu() {
+            portalSidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        mobileMenuBtn.addEventListener('click', openMobileMenu);
+        sidebarCloseBtn.addEventListener('click', closeMobileMenu);
+        sidebarOverlay.addEventListener('click', closeMobileMenu);
+
+        function dismissToast(toastEl) {
+            if (!toastEl || toastEl.classList.contains('hide')) return;
+            toastEl.classList.add('hide');
+            setTimeout(() => toastEl.remove(), 350);
+        }
+
+        document.querySelectorAll('#toastContainer .toast').forEach((toast, index) => {
+            setTimeout(() => dismissToast(toast), 4500 + (index * 400));
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

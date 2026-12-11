@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import register_views, login_views, otp_views, password_views
+from .views import register_views, login_views, otp_views, password_views , profile_views
 
 app_name = 'accounts'
 
@@ -14,4 +14,7 @@ urlpatterns = [
     path('otp/resend/', otp_views.resend_otp_view, name='resend_otp'),
     
     # Sana
-    path('password/forgot/', password_views.forgot_password_view, name='forgot_password'),]
+    path('password/forgot/', password_views.forgot_password_view, name='forgot_password'),
+    # (Phase 2)
+    path('profile/', profile_views.profile_view, name='profile'),
+    ]
