@@ -1,0 +1,21 @@
+{% extends 'base_portal.html' %}
+
+{% block title %}پروفایل کاربری{% endblock %}
+{% block page_title %}پروفایل و مشخصات فردی{% endblock %}
+
+{% block content %}
+<!--
+TODO (ثنا):
+این صفحه از `base_portal.html` ارث‌بری می‌کند و منو و هدر به صورت خودکار نمایش داده می‌شوند.
+در این بخش دو کارت کنار هم یا زیر هم (با کلاس `portal-card`) طراحی کن:
+1. کارت اطلاعات هویتی و تماس:
+   - نمایش فقط‌خواندنی (Read-only): نام و نام خانوادگی، شماره دانشجویی/پرسنلی (`request.user.student_or_staff_id`)، کد ملی (`request.user.national_code`) و نقش (`request.user.get_role_display`).
+   - فرم قابل ویرایش (با `<input type="hidden" name="action" value="update_info">`): شماره همراه و ایمیل.
+2. کارت تغییر رمز عبور:
+   - فرم (با `<input type="hidden" name="action" value="change_password">`): رمز عبور فعلی، رمز عبور جدید، تکرار رمز عبور جدید.
+-->
+<div class="portal-card">
+    <h3>پروفایل کاربری {{ request.user.first_name }} {{ request.user.last_name }}</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">این صفحه در حال تکمیل است...</p>
+</div>
+{% endblock %}
