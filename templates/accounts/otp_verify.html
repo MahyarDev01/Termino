@@ -1,7 +1,144 @@
-<!--
-TODO (آدرینا):
-یک فرم راست‌چین (RTL) برای تایید کد OTP طراحی کن:
-- متد فرم باید POST باشد و حتماً {% csrf_token %} داشته باشد.
-- یک input با name="otp_code" برای وارد کردن کد ۶ رقمی و دکمه «ورود به سامانه» قرار بده.
-- یک تایمر معکوس (مثلاً ۲ دقیقه‌ای) با جاوااسکریپت و لینک «ارسال مجدد کد» (به آدرس {% url 'accounts:send_otp' %}) اضافه کن.
--->
+{% extends 'accounts/auth_base.html' %}
+
+{% block title %}
+تأیید شماره همراه
+{% endblock %}
+
+{% block form_title %}
+تأیید شماره همراه
+{% endblock %}
+
+{% block form_subtitle %}
+کد تأیید ارسال‌شده به شماره همراه خود را وارد کنید.
+{% endblock %}
+
+{% block form_content %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="form-group">
+        <label for="otp_code">کد تأیید</label>
+
+        <input
+            type="text"
+            id="otp_code"
+            name="otp_code"
+            class="form-control"
+            placeholder="کد ۶ رقمی را وارد کنید"
+            maxlength="6"
+            minlength="6"
+            inputmode="numeric"
+            pattern="[0-9۰-۹]{6}"
+            autocomplete="one-time-code"
+            required
+        >
+    </div>
+
+    <div class="otp-timer-container">
+        <p>
+            زمان باقی‌مانده:
+            <span id="timer">02:00</span>
+        </p>
+    </div>
+
+    <div id="expired-message" style="display: none;">
+        زمان اعتبار کد به پایان رسیده است.
+    </div>
+
+    <button
+        type="submit"
+        id="verify-button"
+        class="btn-submit"
+    >
+        تأیید کد
+    </button>
+
+</form>
+
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+    .otp-timer-container {
+        text-align: center;
+        margin: 20px 0;
+        font-size: 15px;
+    }
+
+    #timer {
+        font-weight: bold;
+        direction: ltr;
+        display: inline-block;
+    }
+
+    #expired-message {
+        text-align: center;
+        color: #dc3545;
+        margin: 15px 0;
+        font-size: 14px;
+    }
+
+    #otp_code {
+        text-align: center;
+        letter-spacing: 8px;
+        font-size: 20px;
+    }
+</style>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+    // زمان اولیه تایمر بر حسب ثانیه
+    let remainingTime = 120;
+
+    // دریافت عناصر HTML
+    const timerElement = document.getElementById("timer");
+    const expiredMessage = document.getElementById("expired-message");
+    const verifyButton = document.getElementById("verify-button");
+    const otpInput = document.getElementById("otp_code");
+
+    // نمایش زمان به صورت دقیقه و ثانیه
+    function updateTimer() {
+
+        let minutes = Math.floor(remainingTime / 60);
+        let seconds = remainingTime % 60;
+
+        timerElement.textContent =
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+    }
+
+    // اجرای اولیه تایمر
+    updateTimer();
+
+    // شروع شمارش معکوس
+    const timerInterval = setInterval(function () {
+
+        remainingTime--;
+
+        updateTimer();
+
+        // پایان زمان
+        if (remainingTime <= 0) {
+
+            clearInterval(timerInterval);
+
+            timerElement.textContent = "00:00";
+
+            expiredMessage.style.display = "block";
+
+            verifyButton.disabled = true;
+            otpInput.disabled = true;
+        }
+
+    }, 1000);
+
+</script>
+
+{% endblock %}

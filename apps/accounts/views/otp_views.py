@@ -1,43 +1,88 @@
+import time
+
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import login
 from apps.accounts.models import CustomUser
-import random
 
-# ==============================================================================
-# دستورالعمل برای تکمیل این فایل (مناسب برای هوش مصنوعی):
-# این فایل مربوط به ورود با کد یکبار مصرف (OTP) در پروژه جنگو است.
-# مدل کاربر ما CustomUser است و فیلد شماره موبایل آن `phone_number` نام دارد.
-# قوانین مهم:
-# 1. نام توابع (`send_otp_view` و `verify_otp_view`) و مسیر تمپلیت‌ها را تغییر نده.
-# 2. برای تست، کد تولید شده را در ترمینال print کن و در request.session ذخیره کن.
-# 3. از django.contrib.messages برای نمایش پیام خطا یا موفقیت به کاربر استفاده کن.
-# ==============================================================================
 
-def send_otp_view(request):
-    """
-    TODO (آدرینا - بخش ۱: ارسال کد تایید):
-    - اگر متد درخواست GET بود، تمپلیت 'accounts/otp_request.html' را نمایش بده.
-    - اگر متد درخواست POST بود:
-      1. شماره موبایل (`phone_number`) را از فرم بگیر.
-      2. بررسی کن کاربری با این `phone_number` در مدل CustomUser وجود دارد یا نه.
-      3. اگر وجود نداشت، با messages.error پیام «کاربری با این شماره یافت نشد» بده و برگردان.
-      4. اگر وجود داشت، یک کد رندوم ۶ رقمی بساز (مثلاً random.randint(100000, 999999)).
-      5. کد و شماره موبایل را در request.session ذخیره کن و کد را در ترمینال print کن تا موقع تست ببینیم.
-      6. کاربر را به صفحه تایید کد ('accounts:verify_otp') ریدایرکت کن.
-    """
-    return render(request, 'accounts/otp_request.html')
+OTP_EXPIRY_SECONDS = 120
 
 
 def verify_otp_view(request):
-    """
-    TODO (آدرینا - بخش ۲: بررسی و تایید کد OTP):
-    - اگر متد درخواست GET بود، تمپلیت 'accounts/otp_verify.html' را نمایش بده.
-    - اگر متد درخواست POST بود:
-      1. کد وارد شده توسط کاربر (`otp_code`) را از فرم بگیر.
-      2. آن را با کد ذخیره شده در request.session مقایسه کن.
-      3. اگر اشتباه بود، پیام خطا (messages.error) نشان بده و دوباره همین صفحه را رندر کن.
-      4. اگر درست بود، کاربر مربوط به آن شماره موبایل را پیدا کن، با تابع login(request, user) لاگین کن،
-         مقادیر OTP را از session پاک کن و کاربر را به صفحه اصلی ('/') ریدایرکت کن.
-    """
-    return render(request, 'accounts/otp_verify.html')
+    # دریافت اطلاعات OTP از Session
+    otp_code = request.session.get('otp_code')
+    otp_phone = request.session.get('otp_phone')
+    otp_created_at = request.session.get('otp_created_at')
+
+    # بررسی وجود اطلاعات لازم
+    if not all([otp_code, otp_phone, otp_created_at]):
+        messages.error(
+            request,
+            'اطلاعات تأیید کد معتبر نیست. لطفاً فرایند ثبت‌نام را دوباره انجام دهید.'
+        )
+        return render(request, 'accounts/otp_verify.html')
+
+    # بررسی انقضای کد
+    elapsed_time = time.time() - float(otp_created_at)
+
+    if elapsed_time > OTP_EXPIRY_SECONDS:
+        request.session.pop('otp_code', None)
+        request.session.pop('otp_phone', None)
+        request.session.pop('otp_created_at', None)
+
+        messages.error(
+            request,
+            'مهلت استفاده از کد به پایان رسیده است. لطفاً دوباره ثبت‌نام کنید.'
+        )
+        return render(request, 'accounts/otp_verify.html')
+
+    if request.method == 'POST':
+        entered_code = request.POST.get('otp_code', '').strip()
+
+        # تبدیل اعداد فارسی و عربی به انگلیسی
+        persian_digits = str.maketrans(
+            '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩',
+            '01234567890123456789'
+        )
+        entered_code = entered_code.translate(persian_digits)
+
+        # بررسی فرمت کد واردشده
+        if not (entered_code.isdigit() and len(entered_code) == 6):
+            messages.error(request, 'کد تأیید باید شامل ۶ رقم باشد.')
+            return render(request, 'accounts/otp_verify.html')
+
+        # مقایسه کد واردشده با کد ذخیره‌شده
+        if entered_code != str(otp_code):
+            messages.error(request, 'کد تأیید واردشده اشتباه است.')
+            return render(request, 'accounts/otp_verify.html')
+
+        # پیدا کردن کاربر با شماره موبایل
+        try:
+            user = CustomUser.objects.get(phone_number=otp_phone)
+        except CustomUser.DoesNotExist:
+            messages.error(request, 'کاربری با این شماره همراه پیدا نشد.')
+            return render(request, 'accounts/otp_verify.html')
+
+        # ورود کاربر پس از تأیید موفق
+        login(request, user)
+
+        # پاک کردن اطلاعات OTP از Session
+        request.session.pop('otp_code', None)
+        request.session.pop('otp_phone', None)
+        request.session.pop('otp_created_at', None)
+
+        messages.success(request, 'شماره همراه شما با موفقیت تأیید شد.')
+        return redirect('/')
+
+    # نمایش صفحه تأیید کد
+    remaining_time = max(
+        0,
+        OTP_EXPIRY_SECONDS - int(elapsed_time)
+    )
+
+    return render(
+        request,
+        'accounts/otp_verify.html',
+        {'remaining_time': remaining_time}
+    )
