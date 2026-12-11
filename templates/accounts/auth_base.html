@@ -17,6 +17,26 @@
         <span id="themeText">حالت شب</span>
     </button>
 
+    <!-- نوتیفیکیشن‌های شناور جنگو -->
+    {% if messages %}
+        <div class="toast-container" id="toastContainer">
+            {% for message in messages %}
+                <div class="toast toast-{{ message.tags }}" role="alert">
+                    <div class="toast-content">
+                        <span class="toast-icon">
+                            {% if 'error' in message.tags %}❌
+                            {% elif 'success' in message.tags %}✅
+                            {% elif 'warning' in message.tags %}⚠️
+                            {% else %}🔔{% endif %}
+                        </span>
+                        <span>{{ message }}</span>
+                    </div>
+                    <button type="button" class="toast-close" onclick="dismissToast(this.parentElement)" aria-label="بستن">&times;</button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
     <div class="auth-wrapper">
         <!-- ستون سمت راست: معرفی سامانه و لوگو -->
         <div class="auth-banner">
@@ -45,17 +65,7 @@
                 <h2>{% block form_title %}عنوان صفحه{% endblock %}</h2>
                 <p>{% block form_subtitle %}{% endblock %}</p>
             </div>
-
-            {% if messages %}
-                <ul class="messages-box">
-                    {% for message in messages %}
-                        <li class="alert alert-{{ message.tags }}">{{ message }}</li>
-                    {% endfor %}
-                </ul>
-            {% endif %}
-
             {% block form_content %}{% endblock %}
-
             <div class="auth-footer-links">
                 {% block footer_links %}{% endblock %}
             </div>
@@ -90,6 +100,29 @@
             }
         });
     </script>
+    <script>
+        function dismissToast(toastEl) {
+            if (!toastEl || toastEl.classList.contains('hide')) return;
+            toastEl.classList.add('hide');
+            setTimeout(() => toastEl.remove(), 350);
+        }
+
+        document.querySelectorAll('#toastContainer .toast').forEach((toast, index) => {
+            setTimeout(() => {
+                dismissToast(toast);
+            }, 4500 + (index * 400));
+        });
+    </script>
+    {% if redirect_after_toast %}
+    <script>
+        const submitBtn = document.querySelector('.btn-submit');
+        if (submitBtn) submitBtn.disabled = true;
+
+        setTimeout(function () {
+            window.location.href = "{{ redirect_url|default:'/' }}";
+        }, 1600);
+    </script>
+    {% endif %}
     {% block extra_js %}{% endblock %}
 </body>
 </html>

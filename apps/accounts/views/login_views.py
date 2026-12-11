@@ -52,7 +52,10 @@ def login_view(request):
                 login(request, user)
                 request.session.pop('captcha_result', None)
                 messages.success(request, f'خوش آمدید، {user.first_name or user.username}!')
-                return redirect('/')
+                return render(request, 'accounts/login.html', {
+                    'redirect_after_toast': True,
+                    'redirect_url': '/',
+                })
 
         messages.error(request, 'شماره دانشجویی / کد ملی یا رمز عبور اشتباه است.')
 
