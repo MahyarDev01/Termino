@@ -1,36 +1,67 @@
+import random
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-import random
+from django.db.models import Q
+from apps.accounts.models import CustomUser
 
-# ==============================================================================
-# دستورالعمل برای تکمیل این فایل (مناسب برای هوش مصنوعی):
-# این فایل مربوط به ورود (Login) و خروج (Logout) کاربران در سیستم آموزشیار است.
-# قوانین مهم:
-# 1. نام توابع (`login_view` و `logout_view`) و مسیر تمپلیت ('accounts/login.html') را تغییر نده.
-# 2. از session برای ذخیره جواب کپچای عددی ساده (مثل جمع دو عدد تصادفی) استفاده کن.
-# ==============================================================================
+
+def _to_english_digits(text):
+    """تبدیل ارقام فارسی و عربی به انگلیسی"""
+    persian_digits = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
+    return text.translate(persian_digits)
+
+
+def _generate_captcha(request):
+    """تولید سوال ریاضی ساده و ذخیره پاسخ در سشن"""
+    num1 = random.randint(1, 9)
+    num2 = random.randint(1, 9)
+    request.session['captcha_result'] = num1 + num2
+    return f"{num1} + {num2}"
+
 
 def login_view(request):
-    """
-    TODO (مهیار - بخش ۱: ورود با کپچای عددی):
-    - اگر کاربر از قبل لاگین بود (`request.user.is_authenticated`)، مستقیم به '/' ریدایرکت کن.
-    - برای جلوگیری از ربات (شبیه آموزشیار)، دو عدد تصادفی کوچک بساز (مثلاً بین 1 تا 9)، حاصل جمعشان را در `request.session['captcha_result']` ذخیره کن و متن سوال (مثلاً "حاصل ۳ + ۴ ؟") را به تمپلیت بفرست.
-    - اگر متد درخواست POST بود:
-      1. فیلدهای `username` (شماره دانشجویی/پرسنلی)، `password` و `captcha` را از فرم بگیر.
-      2. اول چک کن مقدار `captcha` وارد شده با `request.session.get('captcha_result')` برابر باشد (اگر نبود پیام خطای کپچا بده و کپچای جدید بساز).
-      3. با `authenticate(request, username=username, password=password)` اطلاعات را بررسی کن.
-      4. اگر کاربر معتبر بود، `login(request, user)` را اجرا کن و به صفحه اصلی ('/') ریدایرکت کن.
-      5. اگر نامعتبر بود، با `messages.error` پیام «شماره دانشجویی یا رمز عبور اشتباه است» نمایش بده.
-    """
-    return render(request, 'accounts/login.html')
+    # اگر کاربر از قبل وارد شده باشد، به صفحه اصلی هدایت شود
+    if request.user.is_authenticated:
+        return redirect('/')
+
+    if request.method == 'POST':
+        identifier = _to_english_digits(request.POST.get('username', '').strip())
+        password = request.POST.get('password', '')
+        captcha_input = _to_english_digits(request.POST.get('captcha', '').strip())
+
+        expected_captcha = request.session.get('captcha_result')
+
+        # ۱. بررسی صحت کپچای عددی
+        if not captcha_input.isdigit() or int(captcha_input) != expected_captcha:
+            messages.error(request, 'پاسخ کد امنیتی اشتباه است.')
+            captcha_question = _generate_captcha(request)
+            return render(request, 'accounts/login.html', {'captcha_question': captcha_question})
+
+        # ۲. پیدا کردن کاربر بر اساس شماره دانشجویی/پرسنلی، کد ملی یا نام کاربری
+        user_obj = CustomUser.objects.filter(
+            Q(username=identifier) |
+            Q(student_or_staff_id=identifier) |
+            Q(national_code=identifier)
+        ).first()
+
+        # ۳. بررسی رمز عبور و لاگین کردن
+        if user_obj is not None:
+            user = authenticate(request, username=user_obj.username, password=password)
+            if user is not None:
+                login(request, user)
+                request.session.pop('captcha_result', None)
+                messages.success(request, f'خوش آمدید، {user.first_name or user.username}!')
+                return redirect('/')
+
+        messages.error(request, 'شماره دانشجویی / کد ملی یا رمز عبور اشتباه است.')
+
+    # تولید کپچای جدید برای نمایش در فرم
+    captcha_question = _generate_captcha(request)
+    return render(request, 'accounts/login.html', {'captcha_question': captcha_question})
 
 
 def logout_view(request):
-    """
-    TODO (مهیار - بخش ۲: خروج از حساب):
-    - با تابع `logout(request)` نشست کاربر را ببند.
-    - یک پیام اطلاع‌رسانی (messages.info) مبنی بر خروج موفق نمایش بده.
-    - کاربر را به صفحه ورود ('accounts:login') ریدایرکت کن.
-    """
+    logout(request)
+    messages.info(request, 'با موفقیت از حساب کاربری خود خارج شدید.')
     return redirect('accounts:login')
