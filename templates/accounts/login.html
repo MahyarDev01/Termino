@@ -1,0 +1,61 @@
+{% extends 'accounts/auth_base.html' %}
+
+{% block title %}ورود به سامانه{% endblock %}
+{% block form_title %}ورود به پرتال آموزشی ترمینو{% endblock %}
+{% block form_subtitle %}شماره دانشجویی (یا کد ملی) و رمز عبور خود را وارد کنید{% endblock %}
+
+{% block form_content %}
+<form method="POST" autocomplete="off" style="margin-top: 1.5rem;">
+    {% csrf_token %}
+
+    <!-- فیلد شماره دانشجویی یا کد ملی -->
+    <div class="form-group">
+        <input type="text" name="username" id="id_username" class="form-control" 
+               placeholder="شماره دانشجویی / پرسنلی یا کد ملی" 
+               value="{{ request.POST.username }}" required autofocus>
+    </div>
+
+    <!-- فیلد رمز عبور با دکمه نمایش/مخفی -->
+    <div class="form-group">
+        <div style="position: relative;">
+            <input type="password" name="password" id="id_password" class="form-control" 
+                   placeholder="رمز عبور" required style="padding-left: 3.5rem;">
+            <button type="button" id="togglePassword" 
+                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.82rem;">
+                نمایش
+            </button>
+        </div>
+    </div>
+
+    <!-- ردیف کد امنیتی (کپچا) -->
+    <div class="form-group" style="display: flex; gap: 0.8rem; align-items: center;">
+        <input type="text" inputmode="numeric" name="captcha" id="id_captcha" class="form-control" 
+               placeholder="حاصل عبارت روبرو" style="flex: 1;" required>
+        
+        <div style="background: rgba(109, 40, 217, 0.15); border: 1px solid var(--primary); color: var(--text-primary); padding: 0.72rem 1.2rem; border-radius: 8px; font-weight: bold; font-size: 0.95rem; direction: ltr; white-space: nowrap; user-select: none;">
+            {{ captcha_question }} = ?
+        </div>
+    </div>
+
+    <button type="submit" class="btn-submit">ورود به سامانه</button>
+</form>
+{% endblock %}
+
+{% block footer_links %}
+    <a href="{% url 'accounts:send_otp' %}">ورود با کد یکبار مصرف</a>
+    <a href="{% url 'accounts:forgot_password' %}">فراموشی رمز عبور</a>
+    <a href="{% url 'accounts:register' %}">ثبت‌نام دانشجو</a>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('id_password');
+
+    togglePassword.addEventListener('click', function () {
+        const isPassword = passwordInput.getAttribute('type') === 'password';
+        passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+        this.textContent = isPassword ? 'مخفی' : 'نمایش';
+    });
+</script>
+{% endblock %}
