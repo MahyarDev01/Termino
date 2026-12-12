@@ -1,11 +1,121 @@
 {% extends 'base_portal.html' %}
 
 {% block title %}داشبورد{% endblock %}
-{% block page_title %}داشبورد اصلی{% endblock %}
+{% block page_title %}میز کار و داشبورد{% endblock %}
 
 {% block content %}
-<div class="portal-card">
-    <h3>سلام {{ request.user.first_name|default:request.user.username }}!</h3>
-    <p style="color: var(--text-secondary); margin-top: 0.5rem;">قالب پایه پورتال با موفقیت لود شد.</p>
-</div>
+<!-- بنر خوش‌آمدگویی -->
+<section class="welcome-banner">
+    <div class="welcome-text">
+        <h3>سلام {{ request.user.first_name|default:request.user.username }} عزیز، خوش آمدید!</h3>
+        <p>
+            وضعیت حساب: <strong>{% if request.user.is_active %}فعال{% else %}غیرفعال{% endif %}</strong>
+            {% if current_term %} • {{ current_term }}{% endif %}
+        </p>
+    </div>
+    <div class="welcome-badge">
+        <span>شماره {{ request.user.get_role_display }}</span>
+        <strong>{{ request.user.student_or_staff_id|default:request.user.username }}</strong>
+    </div>
+</section>
+
+<!-- ردیف کارت‌های وضعیت (۴ ستونه در دسکتاپ، ۲ ستونه در تبلت، ۱ ستونه در موبایل) -->
+<section class="portal-grid-4">
+    <div class="portal-card stat-card">
+        <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>نیمسال فعال</span>
+            <strong>{{ current_term|default:"تعریف نشده" }}</strong>
+        </div>
+    </div>
+
+    <div class="portal-card stat-card">
+        <div class="stat-icon success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>واحدهای اخذشده</span>
+            <strong>{{ taken_units }} واحد</strong>
+        </div>
+    </div>
+
+    <div class="portal-card stat-card">
+        <div class="stat-icon warning">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>وضعیت تراز مالی</span>
+            <strong>{{ financial_balance }} ریال</strong>
+        </div>
+    </div>
+
+    <div class="portal-card stat-card">
+        <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>نقش کاربری</span>
+            <strong>{{ request.user.get_role_display }}</strong>
+        </div>
+    </div>
+</section>
+
+<!-- بخش پایین: اطلاعیه‌های آموزشی و دسترسی سریع -->
+<section class="dashboard-bottom-grid">
+    <!-- ستون اطلاعیه‌ها -->
+    <div class="portal-card">
+        <div class="card-section-header">
+            <h4>اطلاعیه‌های مهم آموزش</h4>
+            <span class="announcement-tag">جدیدترین‌ها</span>
+        </div>
+
+        <div class="announcement-list">
+            {% for item in announcements %}
+                <article class="announcement-item">
+                    <div class="announcement-top">
+                        <span class="announcement-title">{{ item.title }}</span>
+                        <span class="announcement-tag">{{ item.tag }}</span>
+                    </div>
+                    <p class="announcement-summary">{{ item.summary }}</p>
+                    <span class="announcement-date">{{ item.date }}</span>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ستون دسترسی سریع -->
+    <div class="portal-card">
+        <div class="card-section-header">
+            <h4>دسترسی سریع</h4>
+        </div>
+
+        <div class="quick-actions-list">
+            <a href="{% url 'accounts:profile' %}" class="quick-action-btn">
+                <div class="quick-action-meta">
+                    <strong>پروفایل و امنیت حساب</strong>
+                    <span>مشاهده کد ملی، ویرایش موبایل و تغییر رمز عبور</span>
+                </div>
+                <span>&larr;</span>
+            </a>
+
+            <a href="#" class="quick-action-btn disabled">
+                <div class="quick-action-meta">
+                    <strong>انتخاب واحد ترم جاری</strong>
+                    <span>اخذ و حذف دروس ارائه شده (به‌زودی در فاز ۳)</span>
+                </div>
+                <span class="badge-soon">فاز ۳</span>
+            </a>
+
+            <a href="#" class="quick-action-btn disabled">
+                <div class="quick-action-meta">
+                    <strong>امور مالی و پرداخت شهریه</strong>
+                    <span>مشاهده صورت‌حساب و تراکنش‌ها (به‌زودی در فاز ۴)</span>
+                </div>
+                <span class="badge-soon">فاز ۴</span>
+            </a>
+        </div>
+    </div>
+</section>
 {% endblock %}

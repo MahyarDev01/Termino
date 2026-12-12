@@ -533,3 +533,234 @@ body {
         max-width: none;
     }
 }
+
+/* ================= استایل‌های اختصاصی صفحه داشبورد (Home) ================= */
+.welcome-banner {
+    background: linear-gradient(135deg, rgba(109, 40, 217, 0.22), rgba(139, 92, 246, 0.08));
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.welcome-text h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+}
+
+.welcome-text p {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.welcome-badge {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+}
+
+.welcome-badge span {
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+}
+
+.welcome-badge strong {
+    font-size: 0.95rem;
+    color: var(--primary-light);
+    margin-top: 2px;
+    direction: ltr;
+}
+
+/* کارت‌های آمار (Stat Cards) */
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(139, 92, 246, 0.45);
+}
+
+.stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background-color: rgba(139, 92, 246, 0.14);
+    color: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-icon.success {
+    background-color: rgba(34, 197, 94, 0.14);
+    color: var(--accent);
+}
+
+.stat-icon.warning {
+    background-color: rgba(245, 158, 11, 0.14);
+    color: var(--warning);
+}
+
+.stat-info span {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.stat-info strong {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* بخش پایین داشبورد (اطلاعیه‌ها و دسترسی سریع) */
+.dashboard-bottom-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.card-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.card-section-header h4 {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.announcement-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.announcement-item {
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+}
+
+.announcement-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.announcement-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.announcement-tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background-color: rgba(139, 92, 246, 0.15);
+    color: var(--primary-light);
+    white-space: nowrap;
+}
+
+.announcement-summary {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 0.45rem;
+}
+
+.announcement-date {
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+    display: block;
+    text-align: left;
+    direction: ltr;
+}
+
+/* دکمه‌های دسترسی سریع */
+.quick-actions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.quick-action-btn:hover {
+    border-color: var(--primary-light);
+    background-color: var(--bg-hover);
+}
+
+.quick-action-btn.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.quick-action-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.quick-action-meta strong {
+    font-size: 0.88rem;
+}
+
+.quick-action-meta span {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+    .welcome-banner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .welcome-badge {
+        align-items: flex-start;
+        width: 100%;
+    }
+    .dashboard-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
