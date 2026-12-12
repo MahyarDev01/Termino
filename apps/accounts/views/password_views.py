@@ -7,9 +7,7 @@ from .otp_views import start_otp_verification, RESET_SESSION_KEY
 
 
 def forgot_password_view(request):
-    if request.user.is_authenticated:
-        return redirect('/')
-
+    
     if request.method == 'POST':
         phone_raw = request.POST.get('phone_number', '')
         new_password = request.POST.get('new_password', '')
