@@ -55,10 +55,14 @@
                 <span>برنامه هفتگی</span>
             </a>
 
-            <a href="#" class="nav-item disabled">
+            <a href="{% url 'academics:transcript' %}" class="nav-item {% if request.resolver_match.url_name == 'transcript' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <span>کارنامه و نمرات</span>
+            </a>
+
+            <a href="{% url 'finance:wallet' %}" class="nav-item {% if request.resolver_match.url_name == 'wallet' %}active{% endif %}">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
                 <span>امور مالی و شهریه</span>
-                <span class="badge-soon">فاز ۴</span>
             </a>
         </nav>
 
