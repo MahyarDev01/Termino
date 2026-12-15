@@ -983,3 +983,292 @@ body {
         max-width: none;
     }
 }
+
+/* ================= استایل‌های اختصاصی انتخاب واحد (Enrollment) ================= */
+.en-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.en-term-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.en-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.en-pill.primary {
+    background: rgba(139, 92, 246, 0.14);
+    border-color: rgba(139, 92, 246, 0.35);
+    color: var(--primary-light);
+}
+
+.en-pill.success {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.35);
+    color: var(--accent);
+}
+
+.en-pill.danger {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--danger);
+}
+
+/* باکس جستجو */
+.en-search-form {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    max-width: 440px;
+}
+
+.en-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    transition: border-color 0.2s ease;
+}
+
+.en-search-input:focus {
+    outline: none;
+    border-color: var(--primary-light);
+}
+
+.en-search-btn {
+    padding: 0.65rem 1.05rem;
+    border-radius: 10px;
+    border: none;
+    background-color: var(--primary);
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.en-search-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+.en-clear-btn {
+    padding: 0.65rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-card);
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.82rem;
+}
+
+/* جدول واکنش‌گرا */
+.en-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.en-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+.en-table th {
+    text-align: right;
+    padding: 0.8rem 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.78rem;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.en-table td {
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.en-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.en-table tbody tr:hover {
+    background-color: var(--bg-hover);
+}
+
+.course-title-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.course-title-cell strong {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+.course-sub-meta {
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+}
+
+.prereq-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 3px;
+}
+
+.prereq-tag {
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background-color: rgba(245, 158, 11, 0.14);
+    color: var(--warning);
+}
+
+.cap-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background-color: rgba(34, 197, 94, 0.14);
+    color: var(--accent);
+    white-space: nowrap;
+}
+
+.cap-badge.low {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: var(--warning);
+}
+
+.cap-badge.full {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+}
+
+.btn-enroll {
+    padding: 0.48rem 0.9rem;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.btn-enroll:hover:not(:disabled) {
+    transform: translateY(-1px);
+    opacity: 0.92;
+}
+
+.btn-enroll:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-drop {
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    background-color: rgba(239, 68, 68, 0.12);
+    color: var(--danger);
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.btn-drop:hover {
+    background-color: rgba(239, 68, 68, 0.22);
+}
+
+/* تبدیل جدول به کارت‌های جمع‌وجور در موبایل */
+@media (max-width: 768px) {
+    .en-search-form {
+        max-width: 100%;
+    }
+    .en-table thead {
+        display: none;
+    }
+    .en-table,
+    .en-table tbody,
+    .en-table tr,
+    .en-table td {
+        display: block;
+        width: 100%;
+    }
+    .en-table tr {
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 0.75rem 0.85rem;
+        margin-bottom: 0.7rem;
+    }
+    .en-table td {
+        padding: 0.32rem 0;
+        border-bottom: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+    }
+    .en-table td::before {
+        content: attr(data-label);
+        color: var(--text-secondary);
+        font-size: 0.74rem;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+    .en-table td:first-child {
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 0.55rem;
+        margin-bottom: 0.35rem;
+        display: block;
+    }
+    .en-table td:first-child::before {
+        display: none;
+    }
+    .en-table td:last-child {
+        margin-top: 0.45rem;
+        padding-top: 0.55rem;
+        border-top: 1px dashed var(--border-color);
+        justify-content: flex-end;
+    }
+    .en-table td:last-child::before {
+        display: none;
+    }
+}

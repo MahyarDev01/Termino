@@ -4,8 +4,219 @@
 {% block page_title %}انتخاب واحد نیمسال جاری{% endblock %}
 
 {% block content %}
-<div class="portal-card">
-    <h3>انتخاب واحد ترمینو</h3>
-    <p style="color: var(--text-secondary); margin-top: 0.5rem;">در حال آماده‌سازی...</p>
+<!-- نوار وضعیت ترم و باکس جستجو -->
+<div class="en-header-bar">
+    <div class="en-term-pills">
+        <span class="en-pill primary">
+            نیمسال: {{ active_term.name|default:"تعریف نشده" }}
+        </span>
+        {% if active_term %}
+            {% if active_term.registration_open %}
+                <span class="en-pill success">وضعیت: مجاز به انتخاب واحد</span>
+            {% else %}
+                <span class="en-pill danger">وضعیت: زمان انتخاب واحد بسته است</span>
+            {% endif %}
+        {% endif %}
+        <span class="en-pill">
+            مجموع واحد اخذشده: <strong>{{ total_units }} واحد</strong>
+        </span>
+    </div>
+
+    <form method="GET" action="{% url 'enrollment:select_courses' %}" class="en-search-form">
+        <input type="text" name="q" value="{{ search_query }}" class="en-search-input"
+               placeholder="جستجوی نام درس، کد درس یا استاد...">
+        <button type="submit" class="en-search-btn">جستجو</button>
+        {% if search_query %}
+            <a href="{% url 'enrollment:select_courses' %}" class="en-clear-btn">پاک کردن</a>
+        {% endif %}
+    </form>
 </div>
+
+{% if not active_term %}
+    <div class="portal-card">
+        <h3 style="font-size: 1rem; margin-bottom: 0.4rem;">نیمسال فعالی تعریف نشده است</h3>
+        <p style="color: var(--text-secondary); font-size: 0.85rem;">
+            در حال حاضر هیچ ترم تحصیلی فعالی برای انتخاب واحد در سامانه ثبت نشده است.
+        </p>
+    </div>
+{% else %}
+
+    <!-- بخش اول: لیست دروس ارائه‌شده ترم فعال -->
+    <section class="portal-card" style="margin-bottom: 1.4rem;">
+        <div class="card-section-header">
+            <h4>دروس ارائه‌شده نیمسال {{ active_term.name }}</h4>
+            <span class="announcement-tag">{{ offerings|length }} گروه درسی</span>
+        </div>
+
+        {% if offerings %}
+            <div class="en-table-wrap">
+                <table class="en-table">
+                    <thead>
+                        <tr>
+                            <th>درس و پیش‌نیازها</th>
+                            <th>گروه</th>
+                            <th>واحد</th>
+                            <th>استاد</th>
+                            <th>زمان کلاس</th>
+                            <th>تاریخ امتحان</th>
+                            <th>ظرفیت</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in offerings %}
+                            <tr>
+                                <td>
+                                    <div class="course-title-cell">
+                                        <strong>{{ item.course.title }}</strong>
+                                        <span class="course-sub-meta">
+                                            کد: {{ item.course.code }} • {{ item.course.get_course_type_display }} • {{ item.course.department }}
+                                        </span>
+                                        {% if item.course.prerequisites.all %}
+                                            <div class="prereq-list">
+                                                {% for pre in item.course.prerequisites.all %}
+                                                    <span class="prereq-tag">پیش‌نیاز: {{ pre.title }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td data-label="شماره گروه">{{ item.group_number }}</td>
+                                <td data-label="تعداد واحد">{{ item.course.credits }} واحد</td>
+                                <td data-label="استاد">
+                                    {% if item.professor %}
+                                        {{ item.professor.first_name }} {{ item.professor.last_name|default:item.professor.username }}
+                                    {% else %}
+                                        <span style="color: var(--text-secondary);">تعیین نشده</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="زمان برگزاری">
+                                    {{ item.schedule_display }}
+                                    {% if item.classroom %}
+                                        <div class="course-sub-meta">کلاس: {{ item.classroom }}</div>
+                                    {% endif %}
+                                </td>
+                                <td data-label="امتحان پایان ترم">
+                                    {% if item.exam_date %}
+                                        {{ item.exam_date|date:"Y/m/d" }}
+                                        {% if item.exam_time %}
+                                            <div class="course-sub-meta">ساعت {{ item.exam_time|time:"H:i" }}</div>
+                                        {% endif %}
+                                    {% else %}
+                                        <span style="color: var(--text-secondary);">—</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="ظرفیت باقی‌مانده">
+                                    <span class="cap-badge {% if item.remaining_capacity == 0 %}full{% elif item.remaining_capacity <= 5 %}low{% endif %}">
+                                        {{ item.remaining_capacity }} از {{ item.capacity }} نفر
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="POST" action="{% url 'enrollment:select_courses' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="enroll">
+                                        <input type="hidden" name="offering_id" value="{{ item.id }}">
+
+                                        {% if item.is_enrolled_offering %}
+                                            <button type="button" class="btn-enroll" disabled>اخذ شده ✓</button>
+                                        {% elif item.is_enrolled_course %}
+                                            <button type="button" class="btn-enroll" disabled>گروه دیگر اخذ شده</button>
+                                        {% elif item.remaining_capacity == 0 %}
+                                            <button type="button" class="btn-enroll" disabled>تکمیل ظرفیت</button>
+                                        {% elif not active_term.registration_open %}
+                                            <button type="button" class="btn-enroll" disabled>بسته</button>
+                                        {% else %}
+                                            <button type="submit" class="btn-enroll">+ اخذ درس</button>
+                                        {% endif %}
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--text-secondary); font-size: 0.86rem; padding: 0.8rem 0;">
+                {% if search_query %}
+                    هیچ درسی مطابق با عبارت «{{ search_query }}» یافت نشد.
+                {% else %}
+                    هنوز درسی برای این نیمسال ارائه نشده است.
+                {% endif %}
+            </p>
+        {% endif %}
+    </section>
+
+    <!-- بخش دوم: لیست دروس اخذشده دانشجو -->
+    <section class="portal-card">
+        <div class="card-section-header">
+            <h4>دروس اخذشده من در این نیمسال</h4>
+            <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <span class="announcement-tag">جمع کل: {{ total_units }} واحد</span>
+                <a href="{% url 'enrollment:schedule' %}" class="en-clear-btn" style="padding: 0.3rem 0.7rem; font-size: 0.76rem;">
+                    مشاهده برنامه هفتگی &larr;
+                </a>
+            </div>
+        </div>
+
+        {% if student_enrollments %}
+            <div class="en-table-wrap">
+                <table class="en-table">
+                    <thead>
+                        <tr>
+                            <th>کد و نام درس</th>
+                            <th>گروه</th>
+                            <th>واحد</th>
+                            <th>استاد</th>
+                            <th>زمان کلاس</th>
+                            <th>تاریخ امتحان</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for en in student_enrollments %}
+                            <tr>
+                                <td>
+                                    <div class="course-title-cell">
+                                        <strong>{{ en.offering.course.title }}</strong>
+                                        <span class="course-sub-meta">کد درس: {{ en.offering.course.code }}</span>
+                                    </div>
+                                </td>
+                                <td data-label="گروه">{{ en.offering.group_number }}</td>
+                                <td data-label="واحد">{{ en.offering.course.credits }} واحد</td>
+                                <td data-label="استاد">
+                                    {% if en.offering.professor %}
+                                        {{ en.offering.professor.first_name }} {{ en.offering.professor.last_name|default:en.offering.professor.username }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td data-label="زمان کلاس">{{ en.offering.schedule_display }}</td>
+                                <td data-label="امتحان">
+                                    {% if en.offering.exam_date %}
+                                        {{ en.offering.exam_date|date:"Y/m/d" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <form method="POST" action="{% url 'enrollment:select_courses' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="drop">
+                                        <input type="hidden" name="enrollment_id" value="{{ en.id }}">
+                                        <button type="submit" class="btn-drop">حذف درس</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--text-secondary); font-size: 0.85rem; padding: 0.6rem 0;">
+                شما هنوز هیچ درسی در این نیمسال اخذ نکرده‌اید. از جدول بالا درس‌های مورد نظر خود را انتخاب کنید.
+            </p>
+        {% endif %}
+    </section>
+
+{% endif %}
 {% endblock %}
