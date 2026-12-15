@@ -1,0 +1,22 @@
+{% extends 'base_portal.html' %}
+
+{% block title %}امور مالی و شهریه{% endblock %}
+{% block page_title %}امور مالی و پرداخت شهریه{% endblock %}
+
+{% block content %}
+<!--
+TODO (ثنا - فاز چهارم):
+1. از کلاس `.portal-card` و متغیرهای رنگی `static/css/portal.css` استفاده کن.
+2. کارت‌های خلاصه وضعیت مالی را با استفاده از `summary` نمایش بده:
+   - شهریه ثابت (`summary.fixed_fee`)
+   - شهریه متغیر (`summary.variable_fee` برای `summary.taken_units` واحد)
+   - جمع کل پرداختی (`summary.total_paid`)
+   - مانده بدهی قابل پرداخت (`summary.remaining_debt`)
+3. یک فرم شبیه‌ساز درگاه پرداخت بگذار که به صورت پیش‌فرض مقدار `summary.remaining_debt` در فیلد مبلغ آن پر شده باشد.
+4. جدول سوابق تراکنش‌ها (`transactions`) شامل کد پیگیری، مبلغ، وضعیت و تاریخ را نمایش بده.
+-->
+<div class="portal-card">
+    <h3>امور مالی و شهریه {% if active_term %}- {{ active_term.name }}{% endif %}</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">صفحه امور مالی در حال تکمیل است...</p>
+</div>
+{% endblock %}
