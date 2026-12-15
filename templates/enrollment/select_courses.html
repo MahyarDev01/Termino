@@ -97,8 +97,8 @@
                                     {% endif %}
                                 </td>
                                 <td data-label="امتحان پایان ترم">
-                                    {% if item.exam_date %}
-                                        {{ item.exam_date|date:"Y/m/d" }}
+                                    {% if item.exam_date_jalali %}
+                                        {{ item.exam_date_jalali }}
                                         {% if item.exam_time %}
                                             <div class="course-sub-meta">ساعت {{ item.exam_time|time:"H:i" }}</div>
                                         {% endif %}
@@ -192,8 +192,8 @@
                                 </td>
                                 <td data-label="زمان کلاس">{{ en.offering.schedule_display }}</td>
                                 <td data-label="امتحان">
-                                    {% if en.offering.exam_date %}
-                                        {{ en.offering.exam_date|date:"Y/m/d" }}
+                                    {% if en.exam_date_jalali %}
+                                        {{ en.exam_date_jalali }}
                                     {% else %}
                                         —
                                     {% endif %}

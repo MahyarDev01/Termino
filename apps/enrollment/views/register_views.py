@@ -9,6 +9,7 @@ from apps.enrollment.services import (
     drop_student_enrollment,
     enroll_student_in_offering,
 )
+from .schedule_views import jalali_date_str
 
 
 def _get_enrollment_model():
@@ -23,7 +24,6 @@ def select_courses_view(request):
     active_term = Term.objects.filter(is_active=True).first()
     search_query = request.GET.get('q', '').strip()
 
-    # پردازش درخواست‌های اخذ و حذف درس
     if request.method == 'POST':
         action = request.POST.get('action')
 
@@ -44,7 +44,6 @@ def select_courses_view(request):
             else:
                 messages.error(request, msg)
 
-        # حفظ عبارت جستجو پس از انجام عملیات
         redirect_url = request.path
         if search_query:
             redirect_url = f'{redirect_url}?q={search_query}'
@@ -59,7 +58,6 @@ def select_courses_view(request):
     if active_term:
         Enrollment = _get_enrollment_model()
 
-        # دریافت دروس اخذشده دانشجو در ترم جاری
         if Enrollment is not None:
             student_enrollments = list(
                 Enrollment.objects.filter(
@@ -70,18 +68,19 @@ def select_courses_view(request):
                 .select_related('offering', 'offering__course', 'offering__professor')
                 .order_by('offering__course__code')
             )
+            for en in student_enrollments:
+                en.exam_date_jalali = jalali_date_str(en.offering.exam_date)
+
             enrolled_offering_ids = {item.offering_id for item in student_enrollments}
             enrolled_course_ids = {item.offering.course_id for item in student_enrollments}
             total_units = sum(item.offering.course.credits for item in student_enrollments)
 
-        # دریافت لیست دروس ارائه‌شده ترم فعال
         offerings_qs = (
             CourseOffering.objects.filter(term=active_term)
             .select_related('course', 'professor')
             .prefetch_related('course__prerequisites')
         )
 
-        # شمارش تعداد ثبت‌نامی‌های فعال هر ارائه درس در صورت وجود مدل Enrollment
         if Enrollment is not None:
             offerings_qs = offerings_qs.annotate(
                 registered_count=Count(
@@ -90,7 +89,6 @@ def select_courses_view(request):
                 )
             )
 
-        # فیلتر جستجو بر اساس نام درس، کد درس، دانشکده یا نام استاد
         if search_query:
             offerings_qs = offerings_qs.filter(
                 Q(course__title__icontains=search_query)
@@ -105,6 +103,7 @@ def select_courses_view(request):
             item.remaining_capacity = max(item.capacity - reg_count, 0)
             item.is_enrolled_offering = item.id in enrolled_offering_ids
             item.is_enrolled_course = item.course_id in enrolled_course_ids
+            item.exam_date_jalali = jalali_date_str(item.exam_date)
             offerings.append(item)
 
     context = {
