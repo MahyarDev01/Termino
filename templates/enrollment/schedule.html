@@ -38,7 +38,6 @@
     .sc-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
     .sc-card-sub { color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 1.1rem; }
 
-    /* جدول‌ها */
     .sc-table-wrap { width: 100%; }
     .sc-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     .sc-table th {
@@ -78,7 +77,6 @@
     }
     .sc-muted { color: var(--text-secondary); }
 
-    /* حالت خالی */
     .sc-empty { text-align: center; padding: 2.2rem 1rem; }
     .sc-empty-icon { font-size: 2.4rem; margin-bottom: 0.6rem; }
     .sc-empty h3 { font-size: 1.02rem; margin-bottom: 0.4rem; }
@@ -86,7 +84,6 @@
 
     .sc-print-only { display: none; }
 
-    /* موبایل: هر ردیف جدول تبدیل به یک کارت می‌شود */
     @media screen and (max-width: 700px) {
         .sc-table thead { display: none; }
         .sc-table, .sc-table tbody, .sc-table tr, .sc-table td { display: block; width: 100%; }
@@ -115,7 +112,6 @@
         .sc-toolbar .sc-btn { width: 100%; justify-content: center; }
     }
 
-    /* ===== استایل چاپ ===== */
     @media print {
         html[data-theme] {
             --bg-body: #ffffff;
@@ -129,8 +125,8 @@
         * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
         body { display: block; background: #ffffff !important; background-image: none !important; color: #000000; min-height: 0; }
-        .portal-sidebar, .sidebar-overlay, .portal-header, .toast-container, .no-print { display: none !important; }
-        .portal-main { margin: 0; width: 100%; min-height: 0; }
+        .portal-sidebar, .sidebar-overlay, .portal-header, .mobile-bottom-nav, .toast-container, .no-print { display: none !important; }
+        .portal-main { margin: 0; width: 100%; min-height: 0; padding-bottom: 0; }
         .portal-content { padding: 0; max-width: none; }
 
         .portal-card { border: 1px solid #999999; border-radius: 0; padding: 0.8rem; box-shadow: none; page-break-inside: avoid; }
@@ -149,7 +145,6 @@
 {% block content %}
 
 {% if not active_term %}
-    <!-- ترم فعال تعریف نشده است -->
     <div class="portal-card sc-empty">
         <div class="sc-empty-icon">📅</div>
         <h3>ترم فعالی وجود ندارد</h3>
@@ -157,7 +152,6 @@
     </div>
 
 {% elif not enrollments %}
-    <!-- دانشجو هنوز درسی اخذ نکرده است -->
     <div class="portal-card sc-empty">
         <div class="sc-empty-icon">📚</div>
         <h3>هنوز درسی اخذ نکرده‌اید</h3>
@@ -166,7 +160,6 @@
     </div>
 
 {% else %}
-    <!-- عنوان مخصوص چاپ -->
     <div class="sc-print-only">
         <h2>برنامه هفتگی و کارت امتحان — {{ active_term.name }}</h2>
         <p>

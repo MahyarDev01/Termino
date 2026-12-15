@@ -1,4 +1,6 @@
 from django.db import transaction
+from django.db.models import Q
+from apps.academics.models import CourseOffering
 from .models import Enrollment
 
 
@@ -41,11 +43,9 @@ def _has_class_overlap(student, offering):
 
         existing_days = _get_offering_days(existing)
 
-        # بررسی مشترک بودن روزهای کلاس
         if not new_days.intersection(existing_days):
             continue
 
-        # بررسی تداخل ساعت کلاس‌ها
         if (
             offering.start_time < existing.end_time
             and existing.start_time < offering.end_time
@@ -77,8 +77,6 @@ def _has_exam_overlap(student, offering):
         if existing.exam_date != offering.exam_date:
             continue
 
-        # اگر ساعت یکی از امتحان‌ها مشخص نباشد،
-        # برای جلوگیری از تداخل احتمالی، همان تاریخ را تداخل در نظر می‌گیریم.
         if not offering.exam_time or not existing.exam_time:
             return True
 
@@ -93,6 +91,7 @@ def enroll_student_in_offering(student, offering):
     """
     ثبت‌نام دانشجو در یک درس ارائه‌شده.
     """
+    offering = CourseOffering.objects.select_for_update().get(pk=offering.pk)
 
     # 1. بررسی فعال بودن ترم و باز بودن انتخاب واحد
     if not offering.term.is_active:
@@ -112,7 +111,6 @@ def enroll_student_in_offering(student, offering):
     if duplicate:
         return False, 'این درس را قبلاً در این ترم اخذ کرده‌اید.'
 
-    # پیدا کردن انتخاب واحد قبلی همین گروه برای فعال‌سازی مجدد
     previous_enrollment = Enrollment.objects.filter(
         student=student,
         offering=offering
@@ -134,7 +132,8 @@ def enroll_student_in_offering(student, offering):
         passed = Enrollment.objects.filter(
             student=student,
             offering__course=prerequisite,
-            status='passed'
+        ).filter(
+            Q(status='passed') | Q(grade__gte=10)
         ).exists()
 
         if not passed:
@@ -168,8 +167,6 @@ def drop_student_enrollment(student, enrollment_id):
     """
     حذف انتخاب واحد دانشجو.
     """
-
-    # پیدا کردن انتخاب واحد متعلق به همین دانشجو
     enrollment = Enrollment.objects.filter(
         student=student,
         pk=enrollment_id
@@ -178,14 +175,12 @@ def drop_student_enrollment(student, enrollment_id):
     if not enrollment:
         return False, 'درس انتخاب‌شده پیدا نشد.'
 
-    # بررسی باز بودن مهلت حذف و اضافه
     if not enrollment.offering.term.registration_open:
         return False, 'مهلت حذف و اضافه به پایان رسیده است.'
 
     if enrollment.status == 'dropped':
         return False, 'این درس قبلاً حذف شده است.'
 
-    # تغییر وضعیت درس به حذف‌شده
     enrollment.status = 'dropped'
     enrollment.save(update_fields=['status', 'updated_at'])
 
