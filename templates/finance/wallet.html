@@ -3,20 +3,262 @@
 {% block title %}امور مالی و شهریه{% endblock %}
 {% block page_title %}امور مالی و پرداخت شهریه{% endblock %}
 
+{% block extra_css %}
+<style>
+    .fn-stat { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+    .fn-stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+    .fn-stat-value { font-size: 1.3rem; font-weight: 700; overflow-wrap: anywhere; }
+    .fn-stat-unit { font-size: 0.74rem; color: var(--text-secondary); }
+    .fn-stat-debt .fn-stat-value { color: var(--danger); }
+    .fn-stat-clear .fn-stat-value { color: var(--accent); }
+
+    .fn-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+        gap: 1.25rem;
+        align-items: start;
+        margin-top: 1.25rem;
+    }
+
+    .fn-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .fn-card-sub { color: var(--text-secondary); font-size: 0.8rem; line-height: 1.7; margin-bottom: 1.1rem; }
+
+    .fn-field label { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.4rem; }
+    .fn-input {
+        width: 100%;
+        padding: 0.75rem 0.9rem;
+        background-color: var(--bg-body);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 1rem;
+        direction: ltr;
+        text-align: right;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .fn-input:focus {
+        outline: none;
+        border-color: var(--primary-light);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+    .fn-hint { min-height: 1.2rem; margin-top: 0.4rem; font-size: 0.8rem; color: var(--primary-light); }
+    .fn-note { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.7; margin-top: 1rem; }
+
+    .fn-actions { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.4rem; }
+    .fn-btn {
+        width: 100%;
+        padding: 0.8rem;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .fn-btn-primary { background-color: var(--primary); color: #ffffff; border: none; }
+    .fn-btn-primary:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+    .fn-btn-outline { background: transparent; color: var(--primary-light); border: 1px solid var(--primary-light); }
+    .fn-btn-outline:hover { background-color: var(--bg-hover); }
+
+    .fn-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .fn-table th {
+        text-align: right;
+        padding: 0.7rem 0.8rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        background-color: var(--bg-body);
+        border-bottom: 1px solid var(--border-color);
+        white-space: nowrap;
+    }
+    .fn-table th:first-child { border-top-right-radius: 8px; }
+    .fn-table th:last-child { border-top-left-radius: 8px; }
+    .fn-table td { padding: 0.8rem; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    .fn-table tbody tr:last-child td { border-bottom: none; }
+    .fn-table tbody tr:hover { background-color: var(--bg-hover); }
+
+    .fn-code { direction: ltr; unicode-bidi: plaintext; font-size: 0.8rem; color: var(--text-secondary); }
+    .fn-amount { font-weight: 600; }
+
+    .fn-status {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        border: 1px solid currentColor;
+    }
+    .fn-status-paid { color: var(--accent); }
+    .fn-status-pending { color: var(--warning); }
+    .fn-status-failed { color: var(--danger); }
+
+    .fn-empty { text-align: center; padding: 1.8rem 1rem; color: var(--text-secondary); font-size: 0.86rem; line-height: 1.8; }
+    .fn-empty-big { text-align: center; padding: 2.2rem 1rem; }
+    .fn-empty-big h3 { font-size: 1.02rem; margin-bottom: 0.4rem; }
+    .fn-empty-big p { color: var(--text-secondary); font-size: 0.86rem; line-height: 1.8; }
+
+    @media (max-width: 900px) {
+        .fn-layout { grid-template-columns: 1fr; }
+    }
+
+    @media screen and (max-width: 700px) {
+        .fn-table thead { display: none; }
+        .fn-table, .fn-table tbody, .fn-table tr, .fn-table td { display: block; width: 100%; }
+        .fn-table tr {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.5rem 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+        .fn-table tbody tr:hover { background-color: transparent; }
+        .fn-table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.4rem 0;
+            border: none;
+        }
+        .fn-table td::before {
+            content: attr(data-label);
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            flex-shrink: 0;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<!--
-TODO (ثنا - فاز چهارم):
-1. از کلاس `.portal-card` و متغیرهای رنگی `static/css/portal.css` استفاده کن.
-2. کارت‌های خلاصه وضعیت مالی را با استفاده از `summary` نمایش بده:
-   - شهریه ثابت (`summary.fixed_fee`)
-   - شهریه متغیر (`summary.variable_fee` برای `summary.taken_units` واحد)
-   - جمع کل پرداختی (`summary.total_paid`)
-   - مانده بدهی قابل پرداخت (`summary.remaining_debt`)
-3. یک فرم شبیه‌ساز درگاه پرداخت بگذار که به صورت پیش‌فرض مقدار `summary.remaining_debt` در فیلد مبلغ آن پر شده باشد.
-4. جدول سوابق تراکنش‌ها (`transactions`) شامل کد پیگیری، مبلغ، وضعیت و تاریخ را نمایش بده.
--->
-<div class="portal-card">
-    <h3>امور مالی و شهریه {% if active_term %}- {{ active_term.name }}{% endif %}</h3>
-    <p style="color: var(--text-secondary); margin-top: 0.5rem;">صفحه امور مالی در حال تکمیل است...</p>
-</div>
+
+{% if not active_term %}
+    <div class="portal-card fn-empty-big">
+        <h3>ترم فعالی وجود ندارد</h3>
+        <p>در حال حاضر ترم تحصیلی فعالی در سامانه تعریف نشده است؛ بنابراین اطلاعات مالی قابل نمایش نیست.</p>
+    </div>
+
+{% else %}
+
+    <div class="portal-grid-4">
+        <div class="portal-card fn-stat">
+            <span class="fn-stat-label">شهریه ثابت</span>
+            <span class="fn-stat-value">{{ summary.fixed_fee|default:0|floatformat:"0g" }}</span>
+            <span class="fn-stat-unit">ریال</span>
+        </div>
+
+        <div class="portal-card fn-stat">
+            <span class="fn-stat-label">شهریه متغیر ({{ summary.taken_units|default:0 }} واحد)</span>
+            <span class="fn-stat-value">{{ summary.variable_fee|default:0|floatformat:"0g" }}</span>
+            <span class="fn-stat-unit">ریال</span>
+        </div>
+
+        <div class="portal-card fn-stat">
+            <span class="fn-stat-label">مجموع پرداختی</span>
+            <span class="fn-stat-value">{{ summary.total_paid|default:0|floatformat:"0g" }}</span>
+            <span class="fn-stat-unit">ریال</span>
+        </div>
+
+        <div class="portal-card fn-stat {% if remaining_debt > 0 %}fn-stat-debt{% else %}fn-stat-clear{% endif %}">
+            <span class="fn-stat-label">بدهی باقی‌مانده</span>
+            <span class="fn-stat-value">{{ remaining_debt|floatformat:"0g" }}</span>
+            <span class="fn-stat-unit">ریال{% if remaining_debt == 0 %} — تسویه شده{% endif %}</span>
+        </div>
+    </div>
+
+    <div class="fn-layout">
+
+        <div class="portal-card">
+            <h3 class="fn-card-title">پرداخت آنلاین شهریه</h3>
+
+            {% if remaining_debt > 0 %}
+                <p class="fn-card-sub">مبلغ دلخواه را وارد کنید یا با یک کلیک کل بدهی ترم «{{ active_term.name }}» را تسویه کنید.</p>
+
+                <form method="POST" action="{% url 'finance:wallet' %}" novalidate>
+                    {% csrf_token %}
+
+                    <div class="fn-field">
+                        <label for="amountInput">مبلغ پرداخت (ریال)</label>
+                        <input type="text" id="amountInput" name="amount" class="fn-input"
+                               value="{{ remaining_debt }}" inputmode="numeric" autocomplete="off"
+                               placeholder="مثال: 5000000">
+                        <div class="fn-hint" id="amountHint"></div>
+                    </div>
+
+                    <div class="fn-actions">
+                        <button type="submit" class="fn-btn fn-btn-primary">پرداخت مبلغ واردشده</button>
+                        <button type="submit" name="settle_all" value="1" class="fn-btn fn-btn-outline">
+                            تسویه کامل بدهی ({{ remaining_debt|floatformat:"0g" }} ریال)
+                        </button>
+                    </div>
+                </form>
+
+                <p class="fn-note">این بخش شبیه‌ساز درگاه پرداخت است و هیچ مبلغی از حساب واقعی شما کسر نمی‌شود.</p>
+            {% else %}
+                <div class="fn-empty">
+                    بدهی باقی‌مانده‌ای برای این ترم ندارید و شهریه شما تسویه شده است. ✅
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="portal-card">
+            <h3 class="fn-card-title">سوابق تراکنش‌ها</h3>
+            <p class="fn-card-sub">تراکنش‌های ترم «{{ active_term.name }}» از جدیدترین به قدیمی‌ترین.</p>
+
+            {% if transactions %}
+                <table class="fn-table">
+                    <thead>
+                        <tr>
+                            <th>کد پیگیری</th>
+                            <th>مبلغ (ریال)</th>
+                            <th>وضعیت</th>
+                            <th>تاریخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td data-label="کد پیگیری"><span class="fn-code">{{ transaction.tracking_code }}</span></td>
+                            <td data-label="مبلغ (ریال)"><span class="fn-amount">{{ transaction.amount|floatformat:"0g" }}</span></td>
+                            <td data-label="وضعیت">
+                                <span class="fn-status fn-status-{{ transaction.status }}">{{ transaction.get_status_display }}</span>
+                            </td>
+                            <td data-label="تاریخ">{{ transaction.jalali_date }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="fn-empty">هنوز تراکنشی برای این ترم ثبت نشده است.</div>
+            {% endif %}
+        </div>
+
+    </div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+
+    const amountInput = document.getElementById('amountInput');
+    const amountHint = document.getElementById('amountHint');
+
+    if (amountInput && amountHint) {
+        const PERSIAN = '۰۱۲۳۴۵۶۷۸۹';
+        const ARABIC = '٠١٢٣٤٥٦٧٨٩';
+
+        function toEnglishDigits(text) {
+            return text
+                .replace(/[۰-۹]/g, d => PERSIAN.indexOf(d))
+                .replace(/[٠-٩]/g, d => ARABIC.indexOf(d));
+        }
+
+        function updateHint() {
+            const raw = toEnglishDigits(amountInput.value).replace(/[,\s٬،]/g, '');
+            amountHint.textContent = /^\d+$/.test(raw) ? Number(raw).toLocaleString('en-US') + ' ریال' : '';
+        }
+
+        amountInput.addEventListener('input', updateHint);
+        updateHint();
+    }
+</script>
 {% endblock %}
