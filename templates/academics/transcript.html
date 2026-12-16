@@ -3,9 +3,207 @@
 {% block title %}کارنامه و وضعیت تحصیلی{% endblock %}
 {% block page_title %}کارنامه نیمسال و معدل کل{% endblock %}
 
+{% block extra_css %}
+<style>
+    .tr-summary-grid {
+        margin-bottom: 1.4rem;
+    }
+    .tr-grade-pill {
+        display: inline-block;
+        min-width: 52px;
+        text-align: center;
+        padding: 3px 10px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.84rem;
+        direction: ltr;
+    }
+    .tr-grade-pass {
+        background-color: rgba(34, 197, 94, 0.14);
+        color: var(--accent);
+    }
+    .tr-grade-fail {
+        background-color: rgba(239, 68, 68, 0.14);
+        color: var(--danger);
+    }
+    .tr-grade-pending {
+        background-color: rgba(139, 92, 246, 0.14);
+        color: var(--primary-light);
+    }
+    .tr-term-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 0.85rem;
+        border-top: 1px dashed var(--border-color);
+        font-size: 0.83rem;
+    }
+    .tr-term-stats {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+    @media print {
+        .portal-sidebar, .sidebar-overlay, .portal-header, .mobile-bottom-nav, .toast-container, .no-print {
+            display: none !important;
+        }
+        .portal-main { margin: 0; width: 100%; padding-bottom: 0; }
+        .portal-content { padding: 0; max-width: none; }
+        .portal-card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="portal-card">
-    <h3>کارنامه تحصیلی ترمینو</h3>
-    <p style="color: var(--text-secondary); margin-top: 0.5rem;">در حال آماده‌سازی...</p>
+<!-- نوار ابزار بالا -->
+<div class="en-header-bar no-print">
+    <div class="en-term-pills">
+        <span class="en-pill primary">وضعیت: کارنامه غیررسمی دانشجو</span>
+    </div>
+    {% if term_records %}
+        <button type="button" class="en-search-btn" onclick="window.print()">چاپ کارنامه</button>
+    {% endif %}
 </div>
+
+<!-- کارت‌های خلاصه کل دوران تحصیل -->
+<section class="portal-grid-4 tr-summary-grid">
+    <div class="portal-card stat-card">
+        <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>معدل کل (تجمعی)</span>
+            <strong>{% if overall_gpa is not None %}{{ overall_gpa }}{% else %}ثبت نشده{% endif %}</strong>
+        </div>
+    </div>
+
+    <div class="portal-card stat-card">
+        <div class="stat-icon success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>واحدهای گذرانده</span>
+            <strong>{{ overall_passed_units }} واحد</strong>
+        </div>
+    </div>
+
+    <div class="portal-card stat-card">
+        <div class="stat-icon warning">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>کل واحدهای اخذشده</span>
+            <strong>{{ overall_taken_units }} واحد</strong>
+        </div>
+    </div>
+
+    <div class="portal-card stat-card">
+        <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>تعداد نیمسال‌ها</span>
+            <strong>{{ term_records|length }} نیمسال</strong>
+        </div>
+    </div>
+</section>
+
+{% if not term_records %}
+    <div class="portal-card">
+        <h3 style="font-size: 1rem; margin-bottom: 0.4rem;">سابقه تحصیلی یافت نشد</h3>
+        <p style="color: var(--text-secondary); font-size: 0.85rem;">
+            شما هنوز در هیچ نیمسالی درسی اخذ نکرده‌اید. پس از انتخاب واحد و ثبت نمرات، کارنامه شما در این بخش نمایش داده می‌شود.
+        </p>
+    </div>
+{% else %}
+    <div style="display: flex; flex-direction: column; gap: 1.35rem;">
+        {% for record in term_records %}
+            <section class="portal-card">
+                <div class="card-section-header">
+                    <h4>نیمسال {{ record.term.name }} ({{ record.term.code }})</h4>
+                    {% if record.gpa is not None %}
+                        {% if record.is_probation %}
+                            <span class="en-pill danger" style="padding: 2px 10px; font-size: 0.74rem;">وضعیت ترم: مشروط</span>
+                        {% else %}
+                            <span class="en-pill success" style="padding: 2px 10px; font-size: 0.74rem;">وضعیت ترم: عادی</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="announcement-tag">در انتظار ثبت نمرات</span>
+                    {% endif %}
+                </div>
+
+                <div class="en-table-wrap">
+                    <table class="en-table">
+                        <thead>
+                            <tr>
+                                <th>کد و نام درس</th>
+                                <th>نوع درس</th>
+                                <th>واحد</th>
+                                <th>استاد</th>
+                                <th>نمره</th>
+                                <th>وضعیت درس</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in record.courses %}
+                                <tr>
+                                    <td>
+                                        <div class="course-title-cell">
+                                            <strong>{{ item.offering.course.title }}</strong>
+                                            <span class="course-sub-meta">کد درس: {{ item.offering.course.code }}</span>
+                                        </div>
+                                    </td>
+                                    <td data-label="نوع درس">{{ item.offering.course.get_course_type_display }}</td>
+                                    <td data-label="تعداد واحد">{{ item.offering.course.credits }} واحد</td>
+                                    <td data-label="استاد">
+                                        {% if item.offering.professor %}
+                                            {{ item.offering.professor.first_name }} {{ item.offering.professor.last_name|default:item.offering.professor.username }}
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                    <td data-label="نمره">
+                                        {% if item.grade is not None %}
+                                            <span class="tr-grade-pill {% if item.grade >= 10 %}tr-grade-pass{% else %}tr-grade-fail{% endif %}">
+                                                {{ item.grade }}
+                                            </span>
+                                        {% else %}
+                                            <span class="tr-grade-pill tr-grade-pending">ثبت نشده</span>
+                                        {% endif %}
+                                    </td>
+                                    <td data-label="وضعیت">
+                                        {% if item.status == 'passed' or item.grade is not None and item.grade >= 10 %}
+                                            <span class="cap-badge">پاس شده</span>
+                                        {% elif item.status == 'failed' or item.grade is not None and item.grade < 10 %}
+                                            <span class="cap-badge full">مردود</span>
+                                        {% else %}
+                                            <span class="cap-badge low">{{ item.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- خلاصه پایین هر ترم -->
+                <div class="tr-term-footer">
+                    <div class="tr-term-stats">
+                        <span class="en-pill">واحد اخذشده ترم: <strong>{{ record.taken_units }}</strong></span>
+                        <span class="en-pill">واحد پاس‌شده ترم: <strong>{{ record.passed_units }}</strong></span>
+                    </div>
+                    <div>
+                        <span class="en-pill primary">
+                            معدل نیمسال: <strong>{% if record.gpa is not None %}{{ record.gpa }}{% else %}—{% endif %}</strong>
+                        </span>
+                    </div>
+                </div>
+            </section>
+        {% endfor %}
+    </div>
+{% endif %}
 {% endblock %}
