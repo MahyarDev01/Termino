@@ -46,8 +46,14 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
         </div>
         <div class="stat-info">
-            <span>وضعیت تراز مالی</span>
-            <strong>{{ financial_balance }} ریال</strong>
+            <span>بدهی شهریه ترم</span>
+            <strong>
+                {% if financial_balance > 0 %}
+                    {{ financial_balance }} ریال
+                {% else %}
+                    ۰ ریال (تسویه)
+                {% endif %}
+            </strong>
         </div>
     </div>
 
@@ -108,14 +114,23 @@
                 <span>&larr;</span>
             </a>
 
-            <a href="#" class="quick-action-btn disabled">
+            <a href="{% url 'academics:transcript' %}" class="quick-action-btn">
+                <div class="quick-action-meta">
+                    <strong>کارنامه و معدل کل</strong>
+                    <span>مشاهده نمرات نیمسال‌ها، وضعیت مشروطی و معدل تجمعی</span>
+                </div>
+                <span>&larr;</span>
+            </a>
+
+            <a href="{% url 'finance:wallet' %}" class="quick-action-btn">
                 <div class="quick-action-meta">
                     <strong>امور مالی و پرداخت شهریه</strong>
-                    <span>مشاهده صورت‌حساب و تراکنش‌ها (به‌زودی در فاز ۴)</span>
+                    <span>مشاهده ریز شهریه ثابت و متغیر و پرداخت آنلاین</span>
                 </div>
-                <span class="badge-soon">فاز ۴</span>
+                <span>&larr;</span>
             </a>
         </div>
+
     </div>
 </section>
 {% endblock %}
