@@ -1,0 +1,17 @@
+{% extends 'base_portal.html' %}
+
+{% block title %}کلاس‌های من{% endblock %}
+{% block page_title %}مدیریت کلاس‌ها و دروس ارائه‌شده{% endblock %}
+
+{% block content %}
+<!--
+TODO (ثنا - فاز پنجم):
+1. از کلاس `.portal-card` و `.portal-grid-4` در `static/css/portal.css` استفاده کن.
+2. کارت‌های خلاصه بالای صفحه: نام ترم فعال، تعداد کلاس‌های استاد و مجموع کل دانشجویان.
+3. جدول یا کارت‌های دروس استاد شامل: کد و نام درس، شماره گروه، تعداد واحد، روز و ساعت برگزاری، کلاس، تعداد دانشجویان ثبت‌نامی و دکمه «ثبت و مدیریت نمرات» متصل به `{% url 'professor:grade_offering' item.id %}`.
+-->
+<div class="portal-card">
+    <h3>کلاس‌های استاد {% if active_term %}- {{ active_term.name }}{% endif %}</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">صفحه کلاس‌های استاد در حال تکمیل است...</p>
+</div>
+{% endblock %}
