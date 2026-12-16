@@ -14,9 +14,34 @@ from apps.finance.models import PaymentTransaction, TermTuitionConfig
 class Command(BaseCommand):
     help = 'ساخت داده‌های تستی کامل برای بررسی تمام بخش‌های پرتال ترمینو'
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--reset',
+            action='store_true',
+            help='پاک کردن داده‌های تستی قبلی قبل از ساخت مجدد',
+        )
+
     @transaction.atomic
     def handle(self, *args, **options):
         self.stdout.write('در حال ساخت داده‌های تستی ترمینو...')
+
+        demo_prof_usernames = ['prof_ahmadi', 'prof_rezayi']
+        demo_term_codes = ['4042', '4051']
+        demo_course_codes = [
+            'COMP101', 'MATH101', 'COMP201', 'COMP202',
+            'COMP301', 'COMP302', 'COMP401', 'GEN105',
+            'COMP405', 'COMP305',
+        ]
+
+        if options.get('reset'):
+            PaymentTransaction.objects.filter(term__code__in=demo_term_codes).delete()
+            Enrollment.objects.filter(offering__term__code__in=demo_term_codes).delete()
+            CourseOffering.objects.filter(term__code__in=demo_term_codes).delete()
+            TermTuitionConfig.objects.filter(term__code__in=demo_term_codes).delete()
+            Term.objects.filter(code__in=demo_term_codes).delete()
+            Course.objects.filter(code__in=demo_course_codes).delete()
+            CustomUser.objects.filter(username__in=demo_prof_usernames + ['405999999']).delete()
+            self.stdout.write(self.style.WARNING('داده‌های تستی قبلی پاک شدند.'))
 
         # ۱. ساخت اساتید نمونه
         prof1, _ = CustomUser.objects.get_or_create(
@@ -158,6 +183,26 @@ class Command(BaseCommand):
             },
         )
 
+        c_ai, _ = Course.objects.update_or_create(
+            code='COMP405',
+            defaults={
+                'title': 'هوش مصنوعی (تست تکمیل ظرفیت)',
+                'credits': 3,
+                'course_type': 'specialized',
+                'department': 'مهندسی کامپیوتر',
+            },
+        )
+
+        c_net, _ = Course.objects.update_or_create(
+            code='COMP305',
+            defaults={
+                'title': 'شبکه‌های کامپیوتری (تست تداخل امتحان)',
+                'credits': 3,
+                'course_type': 'specialized',
+                'department': 'مهندسی کامپیوتر',
+            },
+        )
+
         # ۵. ارائه‌های ترم گذشته (برای ثبت نمره در کارنامه)
         off_past_mabani, _ = CourseOffering.objects.update_or_create(
             term=past_term,
@@ -186,7 +231,6 @@ class Command(BaseCommand):
                 'classroom': 'کلاس ۲۰۵',
             },
         )
-
         # ۶. ارائه‌های ترم جاری (برای انتخاب واحد، برنامه هفتگی و تست قوانین)
         off_pishrafteh, _ = CourseOffering.objects.update_or_create(
             term=active_term,
@@ -288,75 +332,7 @@ class Command(BaseCommand):
             },
         )
 
-        # ۷. اعمال داده‌های کارنامه، انتخاب واحد و پرداخت روی تمام کاربران دانشجو (و سوپریوزر)
-        students = CustomUser.objects.filter(role='student')
-        if not students.exists():
-            student, _ = CustomUser.objects.get_or_create(
-                username='405123456',
-                defaults={
-                    'first_name': 'مهیار',
-                    'last_name': 'دانشجو',
-                    'role': 'student',
-                    'national_code': '0012345678',
-                    'phone_number': '09120000000',
-                    'student_or_staff_id': '405123456',
-                },
-            )
-            student.set_password('123456')
-            student.save()
-            students = [student]
-
-        for st in students:
-            # ثبت نمرات ترم گذشته در کارنامه (مبانی پاس‌شده تا پیش‌نیاز پیشرفته باز شود)
-            Enrollment.objects.update_or_create(
-                student=st,
-                offering=off_past_mabani,
-                defaults={'status': 'passed', 'grade': Decimal('18.25')},
-            )
-            Enrollment.objects.update_or_create(
-                student=st,
-                offering=off_past_math,
-                defaults={'status': 'passed', 'grade': Decimal('15.50')},
-            )
-
-            # اخذ ۲ درس در ترم جاری (۶ واحد) برای نمایش در داشبورد و برنامه هفتگی
-            Enrollment.objects.update_or_create(
-                student=st,
-                offering=off_pishrafteh,
-                defaults={'status': 'registered', 'grade': None},
-            )
-            Enrollment.objects.update_or_create(
-                student=st,
-                offering=off_db,
-                defaults={'status': 'registered', 'grade': None},
-            )
-
-            # ثبت یک تراکنش پرداخت جزئی تا هم سوابق تراکنش پر شود و هم مقداری بدهی بماند
-            if not PaymentTransaction.objects.filter(student=st, term=active_term).exists():
-                PaymentTransaction.objects.create(
-                    student=st,
-                    term=active_term,
-                    amount=15000000,  # ۱۵,۰۰۰,۰۰۰ ریال پرداخت شده
-                    tracking_code=uuid.uuid4().hex[:12].upper(),
-                    status='paid',
-                )
-
-        self.stdout.write(self.style.SUCCESS('✅ دیتابیس تستی با موفقیت پر شد!'))
-        self.stdout.write('   - ترم گذشته (با نمرات کارنامه) و ترم فعال ساخته شد.')
-        self.stdout.write('   - ۶ ارائه درس متنوع (شامل پیش‌نیاز و تداخل زمانی) اضافه شد.')
-        self.stdout.write('   - تعرفه شهریه و یک تراکنش پرداخت نمونه ثبت شد.')
-
-                # ۸. افزودن سناریوهای تکمیلی (تکمیل ظرفیت، تداخل امتحان و درس مردودی)
-        c_ai, _ = Course.objects.update_or_create(
-            code='COMP405',
-            defaults={
-                'title': 'هوش مصنوعی (تست تکمیل ظرفیت)',
-                'credits': 3,
-                'course_type': 'specialized',
-                'department': 'مهندسی کامپیوتر',
-            },
-        )
-        # ارائه درس با ظرفیت 1 که توسط یک دانشجوی دیگر پر شده است
+        # ارائه درس با ظرفیت ۱ برای تست تکمیل ظرفیت
         off_full, _ = CourseOffering.objects.update_or_create(
             term=active_term,
             course=c_ai,
@@ -374,15 +350,6 @@ class Command(BaseCommand):
         )
 
         # ارائه درس با تاریخ و ساعت امتحان تکراری با پایگاه داده‌ها (2027/01/18 ساعت 9:00)
-        c_net, _ = Course.objects.update_or_create(
-            code='COMP305',
-            defaults={
-                'title': 'شبکه‌های کامپیوتری (تست تداخل امتحان)',
-                'credits': 3,
-                'course_type': 'specialized',
-                'department': 'مهندسی کامپیوتر',
-            },
-        )
         CourseOffering.objects.update_or_create(
             term=active_term,
             course=c_net,
@@ -399,7 +366,7 @@ class Command(BaseCommand):
             },
         )
 
-        # پر کردن ظرفیت درس هوش مصنوعی با یک دانشجوی فرضی
+        # ۷. دانشجوی فرضی برای پر کردن ظرفیت درس هوش مصنوعی
         dummy_student, _ = CustomUser.objects.get_or_create(
             username='405999999',
             defaults={
@@ -411,9 +378,65 @@ class Command(BaseCommand):
                 'student_or_staff_id': '405999999',
             },
         )
+        dummy_student.set_password('123456')
+        dummy_student.save()
+
         Enrollment.objects.update_or_create(
             student=dummy_student,
             offering=off_full,
             defaults={'status': 'registered'},
         )
 
+        # ۸. اعمال داده‌های کارنامه، انتخاب واحد و پرداخت روی تمام کاربران دانشجو
+        students = list(CustomUser.objects.filter(role='student').exclude(username='405999999'))
+        if not students:
+            student, _ = CustomUser.objects.get_or_create(
+                username='405123456',
+                defaults={
+                    'first_name': 'مهیار',
+                    'last_name': 'دانشجو',
+                    'role': 'student',
+                    'national_code': '0012345678',
+                    'phone_number': '09120000000',
+                    'student_or_staff_id': '405123456',
+                },
+            )
+            student.set_password('123456')
+            student.save()
+            students = [student]
+
+        for st in students:
+            Enrollment.objects.update_or_create(
+                student=st,
+                offering=off_past_mabani,
+                defaults={'status': 'passed', 'grade': Decimal('18.25')},
+            )
+            Enrollment.objects.update_or_create(
+                student=st,
+                offering=off_past_math,
+                defaults={'status': 'passed', 'grade': Decimal('15.50')},
+            )
+            Enrollment.objects.update_or_create(
+                student=st,
+                offering=off_pishrafteh,
+                defaults={'status': 'registered', 'grade': None},
+            )
+            Enrollment.objects.update_or_create(
+                student=st,
+                offering=off_db,
+                defaults={'status': 'registered', 'grade': None},
+            )
+
+            if not PaymentTransaction.objects.filter(student=st, term=active_term).exists():
+                PaymentTransaction.objects.create(
+                    student=st,
+                    term=active_term,
+                    amount=15000000,  # ۱۵,۰۰۰,۰۰۰ ریال پرداخت شده
+                    tracking_code=uuid.uuid4().hex[:12].upper(),
+                    status='paid',
+                )
+
+        self.stdout.write(self.style.SUCCESS('✅ دیتابیس تستی با موفقیت پر شد!'))
+        self.stdout.write('   - ترم گذشته (با نمرات کارنامه) و ترم فعال ساخته شد.')
+        self.stdout.write('   - ارائه‌های متنوع (شامل پیش‌نیاز، تداخل زمانی، تداخل امتحان و تکمیل ظرفیت) اضافه شد.')
+        self.stdout.write('   - تعرفه شهریه و یک تراکنش پرداخت نمونه ثبت شد.')
