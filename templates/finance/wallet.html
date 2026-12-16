@@ -59,6 +59,7 @@
     .fn-btn-outline { background: transparent; color: var(--primary-light); border: 1px solid var(--primary-light); }
     .fn-btn-outline:hover { background-color: var(--bg-hover); }
 
+    .fn-table-wrap { width: 100%; overflow-x: auto; }
     .fn-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     .fn-table th {
         text-align: right;
@@ -204,28 +205,30 @@
             <p class="fn-card-sub">تراکنش‌های ترم «{{ active_term.name }}» از جدیدترین به قدیمی‌ترین.</p>
 
             {% if transactions %}
-                <table class="fn-table">
-                    <thead>
-                        <tr>
-                            <th>کد پیگیری</th>
-                            <th>مبلغ (ریال)</th>
-                            <th>وضعیت</th>
-                            <th>تاریخ</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for transaction in transactions %}
-                        <tr>
-                            <td data-label="کد پیگیری"><span class="fn-code">{{ transaction.tracking_code }}</span></td>
-                            <td data-label="مبلغ (ریال)"><span class="fn-amount">{{ transaction.amount|floatformat:"0g" }}</span></td>
-                            <td data-label="وضعیت">
-                                <span class="fn-status fn-status-{{ transaction.status }}">{{ transaction.get_status_display }}</span>
-                            </td>
-                            <td data-label="تاریخ">{{ transaction.jalali_date }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+                <div class="fn-table-wrap">
+                    <table class="fn-table">
+                        <thead>
+                            <tr>
+                                <th>کد پیگیری</th>
+                                <th>مبلغ (ریال)</th>
+                                <th>وضعیت</th>
+                                <th>تاریخ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                            <tr>
+                                <td data-label="کد پیگیری"><span class="fn-code">{{ transaction.tracking_code }}</span></td>
+                                <td data-label="مبلغ (ریال)"><span class="fn-amount">{{ transaction.amount|floatformat:"0g" }}</span></td>
+                                <td data-label="وضعیت">
+                                    <span class="fn-status fn-status-{{ transaction.status }}">{{ transaction.get_status_display }}</span>
+                                </td>
+                                <td data-label="تاریخ">{{ transaction.jalali_date }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
             {% else %}
                 <div class="fn-empty">هنوز تراکنشی برای این ترم ثبت نشده است.</div>
             {% endif %}
@@ -238,7 +241,6 @@
 
 {% block extra_js %}
 <script>
-
     const amountInput = document.getElementById('amountInput');
     const amountHint = document.getElementById('amountHint');
 
