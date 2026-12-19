@@ -1,4 +1,4 @@
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from django.contrib import messages
 from django.db import transaction
@@ -7,10 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from apps.academics.models import CourseOffering
 from apps.enrollment.models import Enrollment
 from apps.professor.decorators import professor_required
-from apps.professor.services import (
-    get_offering_grade_stats,
-    submit_offering_grades,
-)
+from apps.professor.services import get_offering_grade_stats, submit_offering_grades
 
 _PERSIAN_DIGITS = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
 
@@ -22,14 +19,12 @@ def _can_manage_offering(user, offering):
 def _fallback_stats(enrollments):
     graded = [e.grade for e in enrollments if e.grade is not None]
     passed_count = sum(
-        1 for e in enrollments
-        if e.status == 'passed' or (e.grade is not None and e.grade >= Decimal('10.00'))
+        1 for e in enrollments if e.status == 'passed' or (e.grade is not None and e.grade >= Decimal('10.00'))
     )
     failed_count = sum(
-        1 for e in enrollments
-        if e.status == 'failed' or (e.grade is not None and e.grade < Decimal('10.00'))
+        1 for e in enrollments if e.status == 'failed' or (e.grade is not None and e.grade < Decimal('10.00'))
     )
-    avg_grade = (sum(graded) / len(graded)).quantize(Decimal('0.01')) if graded else None
+    avg_grade = (sum(graded) / len(graded)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) if graded else None
     return {
         'total_students': len(enrollments),
         'graded_count': len(graded),
@@ -44,8 +39,7 @@ def _fallback_submit_grades(professor, offering, grades_dict):
         return False, 'شما مجوز ثبت نمره برای این کلاس را ندارید.'
 
     enrollments_map = {
-        e.id: e
-        for e in Enrollment.objects.filter(offering=offering).exclude(status='dropped')
+        e.id: e for e in Enrollment.objects.filter(offering=offering).exclude(status='dropped')
     }
     parsed_updates = []
 
@@ -71,7 +65,7 @@ def _fallback_submit_grades(professor, offering, grades_dict):
         if not grade_val.is_finite() or grade_val < Decimal('0') or grade_val > Decimal('20'):
             return False, 'نمره باید عددی بین ۰ تا ۲۰ باشد.'
 
-        grade_val = grade_val.quantize(Decimal('0.01'))
+        grade_val = grade_val.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         new_status = 'passed' if grade_val >= Decimal('10.00') else 'failed'
         parsed_updates.append((enrollment, grade_val, new_status))
 
@@ -96,11 +90,11 @@ def grade_offering_view(request, offering_id):
         return redirect('professor:my_courses')
 
     if request.method == 'POST':
-        grades_dict = {}
-        for key, value in request.POST.items():
-            if key.startswith('grade_'):
-                enrollment_id = key.removeprefix('grade_')
-                grades_dict[enrollment_id] = value
+        grades_dict = {
+            key.removeprefix('grade_'): value
+            for key, value in request.POST.items()
+            if key.startswith('grade_')
+        }
 
         success, msg = submit_offering_grades(request.user, offering, grades_dict)
         if msg == 'منطق ثبت نمرات در حال تکمیل است.':
@@ -123,8 +117,12 @@ def grade_offering_view(request, offering_id):
     if enrollments and stats.get('total_students', 0) == 0:
         stats = _fallback_stats(enrollments)
 
-    return render(request, 'professor/grade_students.html', {
-        'offering': offering,
-        'enrollments': enrollments,
-        'stats': stats,
-    })
+    return render(
+        request,
+        'professor/grade_students.html',
+        {
+            'offering': offering,
+            'enrollments': enrollments,
+            'stats': stats,
+        },
+    )

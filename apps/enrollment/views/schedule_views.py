@@ -1,9 +1,11 @@
 from datetime import date, time
 
 from django.apps import apps
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from apps.academics.models import Term
+
 
 def gregorian_to_jalali(gy, gm, gd):
     """تبدیل تاریخ میلادی به شمسی (بدون نیاز به کتابخانه خارجی)."""
@@ -69,6 +71,10 @@ def _exam_sort_key(enrollment):
 
 @login_required
 def weekly_schedule_view(request):
+    if getattr(request.user, 'role', None) == 'professor' and not request.user.is_superuser:
+        messages.error(request, 'شما دسترسی به برنامه هفتگی دانشجویی ندارید.')
+        return redirect('professor:my_courses')
+
     active_term = Term.objects.filter(is_active=True).first()
     enrollments = []
     exam_enrollments = []

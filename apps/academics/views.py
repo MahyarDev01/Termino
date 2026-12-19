@@ -1,6 +1,7 @@
 from decimal import Decimal, ROUND_HALF_UP
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from apps.enrollment.models import Enrollment
 
 
@@ -10,6 +11,10 @@ def _round_gpa(value):
 
 @login_required
 def transcript_view(request):
+    if getattr(request.user, 'role', None) == 'professor' and not request.user.is_superuser:
+        messages.error(request, 'شما دسترسی به کارنامه دانشجویی ندارید.')
+        return redirect('professor:my_courses')
+
     enrollments = (
         Enrollment.objects.filter(student=request.user)
         .exclude(status='dropped')
@@ -45,7 +50,6 @@ def transcript_view(request):
         bucket['taken_units'] += credits
         overall_taken_units += credits
 
-        # تعیین پاس بودن (چه وضعیت passed باشد و چه نمره >= 10)
         is_passed = item.status == 'passed' or (item.grade is not None and item.grade >= Decimal('10.00'))
         if is_passed:
             bucket['passed_units'] += credits
