@@ -3,15 +3,189 @@
 {% block title %}کلاس‌های من{% endblock %}
 {% block page_title %}مدیریت کلاس‌ها و دروس ارائه‌شده{% endblock %}
 
+{% block extra_css %}
+<style>
+    .pr-stat { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+    .pr-stat-label { font-size: 0.8rem; color: var(--text-secondary); }
+    .pr-stat-value { font-size: 1.3rem; font-weight: 700; overflow-wrap: anywhere; }
+    .pr-stat-unit { font-size: 0.74rem; color: var(--text-secondary); }
+
+    .pr-list-card { margin-top: 1.25rem; }
+    .pr-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .pr-card-sub { color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 1.1rem; }
+
+    .pr-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .pr-table th {
+        text-align: right;
+        padding: 0.7rem 0.8rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        background-color: var(--bg-body);
+        border-bottom: 1px solid var(--border-color);
+        white-space: nowrap;
+    }
+    .pr-table th:first-child { border-top-right-radius: 8px; }
+    .pr-table th:last-child { border-top-left-radius: 8px; }
+    .pr-table td { padding: 0.8rem; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    .pr-table tbody tr:last-child td { border-bottom: none; }
+    .pr-table tbody tr:hover { background-color: var(--bg-hover); }
+
+    .pr-code { direction: ltr; unicode-bidi: plaintext; font-size: 0.8rem; color: var(--text-secondary); }
+    .pr-course-name { font-weight: 600; }
+    .pr-day { font-weight: 600; display: block; }
+    .pr-time { color: var(--text-secondary); font-size: 0.78rem; }
+    .pr-muted { color: var(--text-secondary); }
+    .pr-badge {
+        display: inline-block;
+        min-width: 28px;
+        text-align: center;
+        padding: 2px 9px;
+        border-radius: 6px;
+        background-color: rgba(139, 92, 246, 0.15);
+        color: var(--primary-light);
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+
+    .pr-btn {
+        display: inline-block;
+        padding: 0.55rem 1rem;
+        background-color: var(--primary);
+        color: #ffffff;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .pr-btn:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+
+    .pr-empty { text-align: center; padding: 2.2rem 1rem; }
+    .pr-empty h3 { font-size: 1.02rem; margin-bottom: 0.4rem; }
+    .pr-empty p { color: var(--text-secondary); font-size: 0.86rem; line-height: 1.8; }
+
+    @media screen and (max-width: 700px) {
+        .pr-table thead { display: none; }
+        .pr-table, .pr-table tbody, .pr-table tr, .pr-table td { display: block; width: 100%; }
+        .pr-table tr {
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.5rem 0.85rem;
+            margin-bottom: 0.75rem;
+        }
+        .pr-table tbody tr:hover { background-color: transparent; }
+        .pr-table td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.4rem 0;
+            border: none;
+            text-align: left;
+        }
+        .pr-table td::before {
+            content: attr(data-label);
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            flex-shrink: 0;
+        }
+        .pr-table td.pr-action { display: block; padding-top: 0.6rem; }
+        .pr-table td.pr-action::before { display: none; }
+        .pr-table td.pr-action .pr-btn { display: block; text-align: center; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<!--
-TODO (ثنا - فاز پنجم):
-1. از کلاس `.portal-card` و `.portal-grid-4` در `static/css/portal.css` استفاده کن.
-2. کارت‌های خلاصه بالای صفحه: نام ترم فعال، تعداد کلاس‌های استاد و مجموع کل دانشجویان.
-3. جدول یا کارت‌های دروس استاد شامل: کد و نام درس، شماره گروه، تعداد واحد، روز و ساعت برگزاری، کلاس، تعداد دانشجویان ثبت‌نامی و دکمه «ثبت و مدیریت نمرات» متصل به `{% url 'professor:grade_offering' item.id %}`.
--->
-<div class="portal-card">
-    <h3>کلاس‌های استاد {% if active_term %}- {{ active_term.name }}{% endif %}</h3>
-    <p style="color: var(--text-secondary); margin-top: 0.5rem;">صفحه کلاس‌های استاد در حال تکمیل است...</p>
-</div>
+
+{% if not active_term %}
+    <div class="portal-card pr-empty">
+        <h3>ترم فعالی وجود ندارد</h3>
+        <p>در حال حاضر ترم تحصیلی فعالی در سامانه تعریف نشده است؛ بنابراین کلاسی برای نمایش وجود ندارد.</p>
+    </div>
+
+{% else %}
+
+    <div class="portal-grid-4">
+        <div class="portal-card pr-stat">
+            <span class="pr-stat-label">ترم فعال</span>
+            <span class="pr-stat-value">{{ active_term.name }}</span>
+            <span class="pr-stat-unit">کد ترم: {{ active_term.code }}</span>
+        </div>
+
+        <div class="portal-card pr-stat">
+            <span class="pr-stat-label">تعداد کلاس‌های شما</span>
+            <span class="pr-stat-value">{{ total_classes }}</span>
+            <span class="pr-stat-unit">کلاس</span>
+        </div>
+
+        <div class="portal-card pr-stat">
+            <span class="pr-stat-label">مجموع دانشجویان</span>
+            <span class="pr-stat-value">{{ total_students }}</span>
+            <span class="pr-stat-unit">دانشجوی ثبت‌نام‌شده در همه کلاس‌ها</span>
+        </div>
+
+        <div class="portal-card pr-stat">
+            <span class="pr-stat-label">مجموع واحدهای تدریس</span>
+            <span class="pr-stat-value">{{ total_units }}</span>
+            <span class="pr-stat-unit">واحد</span>
+        </div>
+    </div>
+
+    <div class="portal-card pr-list-card">
+        <h3 class="pr-card-title">کلاس‌های ارائه‌شده در ترم {{ active_term.name }}</h3>
+        <p class="pr-card-sub">برای ثبت یا ویرایش نمرات هر کلاس، روی دکمه «ثبت و مدیریت نمرات» بزنید.</p>
+
+        {% if offerings %}
+            <table class="pr-table">
+                <thead>
+                    <tr>
+                        <th>کد درس</th>
+                        <th>نام درس</th>
+                        <th>گروه</th>
+                        <th>واحد</th>
+                        <th>زمان برگزاری</th>
+                        <th>مکان</th>
+                        <th>دانشجویان</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in offerings %}
+                    <tr>
+                        <td data-label="کد درس"><span class="pr-code">{{ item.course.code }}</span></td>
+                        <td data-label="نام درس"><span class="pr-course-name">{{ item.course.title }}</span></td>
+                        <td data-label="گروه"><span class="pr-badge">{{ item.group_number }}</span></td>
+                        <td data-label="واحد">{{ item.course.credits }}</td>
+                        <td data-label="زمان برگزاری">
+                            <div>
+                                <span class="pr-day">{{ item.get_days_display }}</span>
+                                {% if item.start_time and item.end_time %}
+                                    <span class="pr-time">{{ item.start_time|time:"H:i" }} تا {{ item.end_time|time:"H:i" }}</span>
+                                {% else %}
+                                    <span class="pr-time">ساعت اعلام نشده</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td data-label="مکان">{{ item.classroom|default:"—" }}</td>
+                        <td data-label="دانشجویان">{{ item.student_count }} نفر</td>
+                        <td class="pr-action">
+                            <a href="{% url 'professor:grade_offering' item.id %}" class="pr-btn">ثبت و مدیریت نمرات</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="pr-empty">
+                <h3>کلاسی برای شما ثبت نشده است</h3>
+                <p>در ترم «{{ active_term.name }}» هنوز هیچ کلاسی به شما اختصاص داده نشده است.</p>
+            </div>
+        {% endif %}
+    </div>
+
+{% endif %}
+
 {% endblock %}
