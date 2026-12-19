@@ -1,11 +1,181 @@
 {% extends 'base_portal.html' %}
 
-{% block title %}ثبت نمرات{% endblock %}
+{% block title %}ثبت نمرات — {{ offering.course.title }}{% endblock %}
 {% block page_title %}ثبت و نهایی‌سازی نمرات درس{% endblock %}
 
+{% block extra_css %}
+<style>
+    .gr-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        margin-bottom: 1.25rem;
+    }
+    .gr-meta-pills {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+    }
+    .gr-grade-input {
+        width: 105px;
+        padding: 0.5rem 0.65rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-body);
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-align: center;
+        direction: ltr;
+    }
+    .gr-grade-input:focus {
+        outline: none;
+        border-color: var(--primary-light);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+    }
+    .gr-actions-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.15rem;
+        padding-top: 1rem;
+        border-top: 1px dashed var(--border-color);
+    }
+    .gr-hint {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+    @media (max-width: 700px) {
+        .gr-grade-input { width: 100%; max-width: 130px; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="portal-card">
-    <h3>ثبت نمرات - {{ offering.course.title }}</h3>
-    <p style="color: var(--text-secondary); margin-top: 0.5rem;">در حال آماده‌سازی...</p>
+<div class="gr-top-bar">
+    <div class="gr-meta-pills">
+        <span class="en-pill primary">درس: {{ offering.course.title }} ({{ offering.course.code }})</span>
+        <span class="en-pill">گروه: {{ offering.group_number }}</span>
+        <span class="en-pill">ترم: {{ offering.term.name }}</span>
+    </div>
+    <a href="{% url 'professor:my_courses' %}" class="en-clear-btn">&rarr; بازگشت به کلاس‌های من</a>
 </div>
+
+<!-- کارت‌های آمار لحظه‌ای کلاس -->
+<section class="portal-grid-4" style="margin-bottom: 1.35rem;">
+    <div class="portal-card stat-card">
+        <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>تعداد دانشجویان</span>
+            <strong>{{ stats.total_students|default:0 }} نفر</strong>
+        </div>
+    </div>
+
+    <div class="portal-card stat-card">
+        <div class="stat-icon success">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>قبول‌شده‌ها</span>
+            <strong>{{ stats.passed_count|default:0 }} نفر</strong>
+        </div>
+    </div>
+
+    <div class="portal-card stat-card">
+        <div class="stat-icon warning">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" x2="9" y1="9" y2="15"/><line x1="9" x2="15" y1="9" y2="15"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>مردودی‌ها</span>
+            <strong>{{ stats.failed_count|default:0 }} نفر</strong>
+        </div>
+    </div>
+
+    <div class="portal-card stat-card">
+        <div class="stat-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div class="stat-info">
+            <span>میانگین کلاس</span>
+            <strong>{% if stats.average_grade is not None %}{{ stats.average_grade }}{% else %}—{% endif %}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="portal-card">
+    <div class="card-section-header">
+        <h4>لیست دانشجویان و فرم ثبت نمره</h4>
+        <span class="announcement-tag">{{ stats.graded_count|default:0 }} نمره ثبت‌شده</span>
+    </div>
+
+    {% if enrollments %}
+        <form method="POST" action="{% url 'professor:grade_offering' offering.id %}">
+            {% csrf_token %}
+
+            <div class="en-table-wrap">
+                <table class="en-table">
+                    <thead>
+                        <tr>
+                            <th>ردیف</th>
+                            <th>نام و نام خانوادگی</th>
+                            <th>شماره دانشجویی</th>
+                            <th>وضعیت فعلی</th>
+                            <th>نمره (۰ تا ۲۰)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in enrollments %}
+                            <tr>
+                                <td data-label="ردیف">{{ forloop.counter }}</td>
+                                <td data-label="نام و نام خانوادگی">
+                                    <strong>{{ item.student.first_name }} {{ item.student.last_name|default:item.student.username }}</strong>
+                                </td>
+                                <td data-label="شماره دانشجویی">
+                                    <span class="sc-code">{{ item.student.student_or_staff_id|default:item.student.username }}</span>
+                                </td>
+                                <td data-label="وضعیت">
+                                    {% if item.status == 'passed' %}
+                                        <span class="cap-badge">پاس شده</span>
+                                    {% elif item.status == 'failed' %}
+                                        <span class="cap-badge full">مردود</span>
+                                    {% else %}
+                                        <span class="cap-badge low">{{ item.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="نمره">
+                                    <input
+                                        type="text"
+                                        name="grade_{{ item.id }}"
+                                        value="{% if item.grade is not None %}{{ item.grade }}{% endif %}"
+                                        class="gr-grade-input"
+                                        inputmode="decimal"
+                                        placeholder="مثلاً 17.5"
+                                    >
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="gr-actions-bar">
+                <span class="gr-hint">
+                    نمره خالی بماند وضعیت «اخذ شده» می‌ماند؛ نمره بیشتر از 10 خودکار «پاس شده» و کمتر از 10 «مردود» می‌شود.
+                </span>
+                <button type="submit" class="en-search-btn">ثبت و نهایی‌سازی نمرات</button>
+            </div>
+        </form>
+    {% else %}
+        <p style="color: var(--text-secondary); font-size: 0.86rem; padding: 0.8rem 0;">
+            هیچ دانشجویی در این گروه درسی ثبت‌نام نکرده است.
+        </p>
+    {% endif %}
+</section>
 {% endblock %}
