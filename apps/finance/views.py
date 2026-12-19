@@ -64,6 +64,10 @@ def _remaining_debt(summary):
 
 @login_required
 def finance_portal_view(request):
+    if getattr(request.user, 'role', None) == 'professor' and not request.user.is_superuser:
+        messages.error(request, 'شما دسترسی به بخش امور مالی ندارید؛ این بخش مخصوص دانشجویان است.')
+        return redirect('professor:my_courses')
+
     active_term = Term.objects.filter(is_active=True).first()
 
     if request.method == 'POST':

@@ -19,8 +19,19 @@ def _get_enrollment_model():
         return None
 
 
+def _student_required_redirect(request):
+    if getattr(request.user, 'role', None) == 'professor' and not request.user.is_superuser:
+        messages.error(request, 'شما دسترسی به بخش انتخاب واحد ندارید؛ این بخش مخصوص دانشجویان است.')
+        return redirect('professor:my_courses')
+    return None
+
+
 @login_required
 def select_courses_view(request):
+    guard = _student_required_redirect(request)
+    if guard:
+        return guard
+
     active_term = Term.objects.filter(is_active=True).first()
     search_query = request.GET.get('q', '').strip()
 
