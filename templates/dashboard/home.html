@@ -20,53 +20,100 @@
 </section>
 
 <!-- ردیف کارت‌های وضعیت (۴ ستونه در دسکتاپ، ۲ ستونه در تبلت، ۱ ستونه در موبایل) -->
-<section class="portal-grid-4">
-    <div class="portal-card stat-card">
-        <div class="stat-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+{% if is_professor %}
+    <!-- کارت‌های وضعیت مخصوص استاد -->
+    <section class="portal-grid-4">
+        <div class="portal-card stat-card">
+            <div class="stat-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </div>
+            <div class="stat-info">
+                <span>نیمسال فعال</span>
+                <strong>{{ current_term|default:"تعریف نشده" }}</strong>
+            </div>
         </div>
-        <div class="stat-info">
-            <span>نیمسال فعال</span>
-            <strong>{{ current_term|default:"تعریف نشده" }}</strong>
-        </div>
-    </div>
 
-    <div class="portal-card stat-card">
-        <div class="stat-icon success">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <div class="portal-card stat-card">
+            <div class="stat-icon success">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+            <div class="stat-info">
+                <span>کلاس‌های ارائه‌شده</span>
+                <strong>{{ professor_courses_count }} درس</strong>
+            </div>
         </div>
-        <div class="stat-info">
-            <span>واحدهای اخذشده</span>
-            <strong>{{ taken_units }} واحد</strong>
-        </div>
-    </div>
 
-    <div class="portal-card stat-card">
-        <div class="stat-icon warning">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+        <div class="portal-card stat-card">
+            <div class="stat-icon warning">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+            <div class="stat-info">
+                <span>مجموع دانشجویان</span>
+                <strong>{{ professor_students_count }} نفر</strong>
+            </div>
         </div>
-        <div class="stat-info">
-            <span>بدهی شهریه ترم</span>
-            <strong>
-                {% if financial_balance > 0 %}
-                    {{ financial_balance }} ریال
-                {% else %}
-                    ۰ ریال (تسویه)
-                {% endif %}
-            </strong>
-        </div>
-    </div>
 
-    <div class="portal-card stat-card">
-        <div class="stat-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div class="portal-card stat-card">
+            <div class="stat-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="stat-info">
+                <span>نقش کاربری</span>
+                <strong>{{ request.user.get_role_display }}</strong>
+            </div>
         </div>
-        <div class="stat-info">
-            <span>نقش کاربری</span>
-            <strong>{{ request.user.get_role_display }}</strong>
+    </section>
+{% else %}
+    <!-- کارت‌های وضعیت مخصوص دانشجو -->
+    <section class="portal-grid-4">
+        <div class="portal-card stat-card">
+            <div class="stat-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            </div>
+            <div class="stat-info">
+                <span>نیمسال فعال</span>
+                <strong>{{ current_term|default:"تعریف نشده" }}</strong>
+            </div>
         </div>
-    </div>
-</section>
+
+        <div class="portal-card stat-card">
+            <div class="stat-icon success">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </div>
+            <div class="stat-info">
+                <span>واحدهای اخذشده</span>
+                <strong>{{ taken_units }} واحد</strong>
+            </div>
+        </div>
+
+        <div class="portal-card stat-card">
+            <div class="stat-icon warning">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            </div>
+            <div class="stat-info">
+                <span>بدهی شهریه ترم</span>
+                <strong>
+                    {% if financial_balance > 0 %}
+                        {{ financial_balance }} ریال
+                    {% else %}
+                        ۰ ریال (تسویه)
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+
+        <div class="portal-card stat-card">
+            <div class="stat-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="stat-info">
+                <span>نقش کاربری</span>
+                <strong>{{ request.user.get_role_display }}</strong>
+            </div>
+        </div>
+    </section>
+{% endif %}
+
 
 <!-- بخش پایین: اطلاعیه‌های آموزشی و دسترسی سریع -->
 <section class="dashboard-bottom-grid">
@@ -106,29 +153,49 @@
                 <span>&larr;</span>
             </a>
 
-            <a href="{% url 'enrollment:select_courses' %}" class="quick-action-btn">
-                <div class="quick-action-meta">
-                    <strong>انتخاب واحد ترم جاری</strong>
-                    <span>مشاهده دروس ارائه‌شده، اخذ و حذف درس</span>
-                </div>
-                <span>&larr;</span>
-            </a>
+            {% if is_professor %}
+                <a href="{% url 'professor:my_courses' %}" class="quick-action-btn">
+                    <div class="quick-action-meta">
+                        <strong>کلاس‌ها و ثبت نمرات</strong>
+                        <span>مشاهده لیست دانشجویان هر درس و ثبت نمره گروهی</span>
+                    </div>
+                    <span>&larr;</span>
+                </a>
 
-            <a href="{% url 'academics:transcript' %}" class="quick-action-btn">
-                <div class="quick-action-meta">
-                    <strong>کارنامه و معدل کل</strong>
-                    <span>مشاهده نمرات نیمسال‌ها، وضعیت مشروطی و معدل تجمعی</span>
-                </div>
-                <span>&larr;</span>
-            </a>
+                {% for item in professor_offerings %}
+                    <a href="{% url 'professor:grade_offering' item.id %}" class="quick-action-btn">
+                        <div class="quick-action-meta">
+                            <strong>ثبت نمره: {{ item.course.title }} (گروه {{ item.group_number }})</strong>
+                            <span>{{ item.students_count }} دانشجو در این کلاس</span>
+                        </div>
+                        <span>&larr;</span>
+                    </a>
+                {% endfor %}
+            {% else %}
+                <a href="{% url 'enrollment:select_courses' %}" class="quick-action-btn">
+                    <div class="quick-action-meta">
+                        <strong>انتخاب واحد ترم جاری</strong>
+                        <span>مشاهده دروس ارائه‌شده، اخذ و حذف درس</span>
+                    </div>
+                    <span>&larr;</span>
+                </a>
 
-            <a href="{% url 'finance:wallet' %}" class="quick-action-btn">
-                <div class="quick-action-meta">
-                    <strong>امور مالی و پرداخت شهریه</strong>
-                    <span>مشاهده ریز شهریه ثابت و متغیر و پرداخت آنلاین</span>
-                </div>
-                <span>&larr;</span>
-            </a>
+                <a href="{% url 'academics:transcript' %}" class="quick-action-btn">
+                    <div class="quick-action-meta">
+                        <strong>کارنامه و معدل کل</strong>
+                        <span>مشاهده نمرات نیمسال‌ها، وضعیت مشروطی و معدل تجمعی</span>
+                    </div>
+                    <span>&larr;</span>
+                </a>
+
+                <a href="{% url 'finance:wallet' %}" class="quick-action-btn">
+                    <div class="quick-action-meta">
+                        <strong>امور مالی و پرداخت شهریه</strong>
+                        <span>مشاهده ریز شهریه ثابت و متغیر و پرداخت آنلاین</span>
+                    </div>
+                    <span>&larr;</span>
+                </a>
+            {% endif %}
         </div>
 
     </div>
