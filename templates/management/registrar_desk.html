@@ -1,0 +1,22 @@
+{% extends 'base_portal.html' %}
+
+{% block title %}میز کار مسئول آموزش{% endblock %}
+{% block page_title %}میز کار مسئول آموزش و مدیریت واحدها{% endblock %}
+
+{% block content %}
+<!--
+TODO (ثنا - فاز ۶):
+1. از کلاس‌های .portal-card و .portal-grid-4 و تم شب/روز base_portal.html استفاده کن.
+2. بخش وضعیت ترم: نمایش registration_open و فرم POST با action="toggle_registration".
+3. بخش جست‌وجوی دانشجو: فرم GET با q و لیست نتایج با لینک ?q=...&student_id=...
+4. بخش مدیریت واحد دانشجوی انتخاب‌شده: جدول دروس اخذشده + فرم حذف دستی (action="manual_drop")
+   و فرم اخذ دستی (action="manual_enroll") همراه با چک‌باکس override_rules و فیلد reason.
+5. بخش مدیریت سریع کلاس‌ها: جدول offerings با فرم تغییر ظرفیت/استاد (action="update_offering").
+-->
+<div class="portal-card">
+    <h3>میز کار مسئول آموزش {% if active_term %}— {{ active_term.name }}{% endif %}</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+        قالب میز کار آموزش آماده تکمیل است.
+    </p>
+</div>
+{% endblock %}

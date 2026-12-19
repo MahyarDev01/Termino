@@ -1,0 +1,20 @@
+{% extends 'base_portal.html' %}
+
+{% block title %}داشبورد مدیرگروه{% endblock %}
+{% block page_title %}داشبورد مدیریتی گروه و کنترل ترم{% endblock %}
+
+{% block content %}
+<!--
+TODO (مهیار - فاز ۶):
+1. کارت‌های آمار ترم با .portal-grid-4 بر اساس summary (total_students, total_offerings,
+   total_registered_units, ungraded_offerings, no_professor_offerings).
+2. باکس هشدار کلاس‌های بدون استاد + لینک سریع به میز کار آموزش (management:registrar_desk).
+3. جدول کلاس‌های دارای دانشجوی نمره‌نشده + دکمه ورود به نمره‌دهی (professor:grade_offering).
+-->
+<div class="portal-card">
+    <h3>داشبورد مدیرگروه {% if active_term %}— {{ active_term.name }}{% endif %}</h3>
+    <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+        اسکلت داشبورد مدیرگروه آماده تکمیل است.
+    </p>
+</div>
+{% endblock %}
