@@ -74,9 +74,10 @@ def _handle_manual_enroll(request, active_term):
         messages.error(request, 'ارائه درسی انتخاب‌شده در ترم فعال پیدا نشد.')
         return
 
-    if override_rules and not reason:
-        messages.error(request, 'برای ثبت استثنا (نادیده گرفتن قوانین)، نوشتن دلیل الزامی است.')
+    if override_rules and len(reason) < 5:
+        messages.error(request, 'برای ثبت استثنا (نادیده گرفتن قوانین)، نوشتن دلیل حداقل ۵ کاراکتری الزامی است.')
         return
+
 
     success, message = manual_enroll_student(
         request.user, student, offering,
