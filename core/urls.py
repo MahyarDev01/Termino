@@ -26,5 +26,6 @@ urlpatterns = [
     path('finance/', include('apps.finance.urls')),
     path('professor/', include('apps.professor.urls')),
     path('management/', include('apps.management.urls')),
+    path('advisor/', include('apps.advisor.urls')),
     path('', include('apps.dashboard.urls')), 
 ]
