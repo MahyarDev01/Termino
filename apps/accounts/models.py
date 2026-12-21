@@ -7,8 +7,6 @@ class CustomUser(AbstractUser):
     ROLE_CHOICES = (
         ('student', 'دانشجو'),
         ('professor', 'استاد'),
-        ('staff', 'مسئول آموزش'),
-        ('president', 'رئیس دانشگاه'),
         ('registrar', 'مسئول آموزش'),
         ('department_head', 'مدیرگروه'),
     )

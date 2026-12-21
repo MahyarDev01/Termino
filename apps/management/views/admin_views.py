@@ -17,7 +17,7 @@ def _fallback_term_summary(term, offerings):
         'total_students': total_students,
         'total_offerings': len(offerings),
         'ungraded_offerings': sum(
-            1 for item in offerings if item.active_students > 0 and item.ungraded_students > 0
+            1 for item in offerings if item.registered_students > 0 and item.ungraded_students > 0
         ),
         'total_registered_units': total_registered_units,
         'no_professor_offerings': sum(1 for item in offerings if item.professor_id is None),
@@ -41,16 +41,20 @@ def department_dashboard_view(request):
                     'enrollments',
                     filter=~Q(enrollments__status='dropped'),
                 ),
+                registered_students=Count(
+                    'enrollments',
+                    filter=Q(enrollments__status='registered'),
+                ),
                 ungraded_students=Count(
                     'enrollments',
-                    filter=~Q(enrollments__status='dropped') & Q(enrollments__grade__isnull=True),
+                    filter=Q(enrollments__status='registered') & Q(enrollments__grade__isnull=True),
                 ),
             )
             .order_by('course__code', 'group_number')
         )
         no_professor_offerings_list = [item for item in offerings if item.professor_id is None]
         ungraded_offerings_list = [
-            item for item in offerings if item.active_students > 0 and item.ungraded_students > 0
+            item for item in offerings if item.registered_students > 0 and item.ungraded_students > 0
         ]
 
     summary = get_term_management_summary(active_term) if active_term else {}

@@ -118,10 +118,10 @@
                         <tbody>
                             {% for item in no_professor_offerings_list %}
                                 <tr>
-                                    <td><span class="sc-code">{{ item.course.code }}</span></td>
-                                    <td><strong>{{ item.course.title }}</strong></td>
-                                    <td>{{ item.group_number }}</td>
-                                    <td>{{ item.active_students }}</td>
+                                    <td data-label="کد"><span class="sc-code">{{ item.course.code }}</span></td>
+                                    <td data-label="درس"><strong>{{ item.course.title }}</strong></td>
+                                    <td data-label="گروه">{{ item.group_number }}</td>
+                                    <td data-label="دانشجو">{{ item.active_students }}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -154,16 +154,16 @@
                         <tbody>
                             {% for item in ungraded_offerings_list %}
                                 <tr>
-                                    <td><strong>{{ item.course.title }}</strong> <span class="sc-code">({{ item.group_number }})</span></td>
-                                    <td>
+                                    <td data-label="درس"><strong>{{ item.course.title }}</strong> <span class="sc-code">({{ item.group_number }})</span></td>
+                                    <td data-label="استاد">
                                         {% if item.professor %}
                                             {{ item.professor.first_name }} {{ item.professor.last_name|default:item.professor.username }}
                                         {% else %}
                                             <span class="cap-badge full">بدون استاد</span>
                                         {% endif %}
                                     </td>
-                                    <td>{{ item.ungraded_students }} / {{ item.active_students }}</td>
-                                    <td>
+                                    <td data-label="نمره‌نشده">{{ item.ungraded_students }} / {{ item.registered_students }}</td>
+                                    <td data-label="عملیات">
                                         <a href="{% url 'professor:grade_offering' item.id %}" class="dm-link-btn">ثبت نمره</a>
                                     </td>
                                 </tr>
