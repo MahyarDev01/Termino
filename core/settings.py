@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'apps.dashboard',
     'apps.professor',
     'apps.management',
+    'apps.advisor',
 ]
 
 MIDDLEWARE = [
