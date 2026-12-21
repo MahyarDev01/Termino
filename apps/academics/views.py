@@ -11,8 +11,13 @@ def _round_gpa(value):
 
 @login_required
 def transcript_view(request):
-    if getattr(request.user, 'role', None) == 'professor' and not request.user.is_superuser:
-        messages.error(request, 'شما دسترسی به کارنامه دانشجویی ندارید.')
+    role = getattr(request.user, 'role', None)
+    if role not in ('student', None) and not request.user.is_superuser:
+        messages.error(request, 'این بخش مخصوص دانشجویان است.')
+        if role == 'registrar':
+            return redirect('management:registrar_desk')
+        if role == 'department_head':
+            return redirect('management:department_dashboard')
         return redirect('professor:my_courses')
 
     enrollments = (

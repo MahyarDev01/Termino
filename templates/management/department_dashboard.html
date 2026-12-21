@@ -3,18 +3,180 @@
 {% block title %}داشبورد مدیرگروه{% endblock %}
 {% block page_title %}داشبورد مدیریتی گروه و کنترل ترم{% endblock %}
 
+{% block extra_css %}
+<style>
+    .dm-grid-5 {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.35rem;
+    }
+    .dm-alerts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+    .dm-alert-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        background: rgba(245, 158, 11, 0.1);
+        margin-bottom: 1rem;
+        font-size: 0.84rem;
+    }
+    .dm-link-btn {
+        display: inline-block;
+        padding: 0.45rem 0.85rem;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .dm-link-btn:hover { background: var(--primary-hover); }
+    @media (max-width: 1200px) {
+        .dm-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+        .dm-alerts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+        .dm-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<!--
-TODO (مهیار - فاز ۶):
-1. کارت‌های آمار ترم با .portal-grid-4 بر اساس summary (total_students, total_offerings,
-   total_registered_units, ungraded_offerings, no_professor_offerings).
-2. باکس هشدار کلاس‌های بدون استاد + لینک سریع به میز کار آموزش (management:registrar_desk).
-3. جدول کلاس‌های دارای دانشجوی نمره‌نشده + دکمه ورود به نمره‌دهی (professor:grade_offering).
--->
-<div class="portal-card">
-    <h3>داشبورد مدیرگروه {% if active_term %}— {{ active_term.name }}{% endif %}</h3>
-    <p style="color: var(--text-secondary); margin-top: 0.5rem;">
-        اسکلت داشبورد مدیرگروه آماده تکمیل است.
-    </p>
-</div>
+{% if not active_term %}
+    <div class="portal-card">
+        <h3>ترم فعالی تعریف نشده است</h3>
+        <p style="color: var(--text-secondary); margin-top: 0.5rem;">
+            برای مشاهده آمار و هشدارهای مدیریتی، ابتدا یک ترم فعال تنظیم کنید.
+        </p>
+    </div>
+{% else %}
+    <section class="dm-grid-5">
+        <div class="portal-card stat-card">
+            <div class="stat-info">
+                <span>دانشجویان فعال ترم</span>
+                <strong>{{ summary.total_students|default:0 }} نفر</strong>
+            </div>
+        </div>
+        <div class="portal-card stat-card">
+            <div class="stat-info">
+                <span>کل ارائه‌های درسی</span>
+                <strong>{{ summary.total_offerings|default:0 }} کلاس</strong>
+            </div>
+        </div>
+        <div class="portal-card stat-card">
+            <div class="stat-info">
+                <span>مجموع واحدها</span>
+                <strong>{{ summary.total_registered_units|default:0 }} واحد</strong>
+            </div>
+        </div>
+        <div class="portal-card stat-card">
+            <div class="stat-info">
+                <span>کلاس‌های نمره‌نشده</span>
+                <strong>{{ summary.ungraded_offerings|default:0 }} کلاس</strong>
+            </div>
+        </div>
+        <div class="portal-card stat-card">
+            <div class="stat-info">
+                <span>کلاس‌های بدون استاد</span>
+                <strong>{{ summary.no_professor_offerings|default:0 }} کلاس</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="dm-alerts-grid">
+        <div class="portal-card">
+            <div class="card-section-header">
+                <h4>هشدار کلاس‌های بدون استاد</h4>
+                <a href="{% url 'management:registrar_desk' %}" class="dm-link-btn">تعیین استاد در میز کار</a>
+            </div>
+
+            {% if no_professor_offerings_list %}
+                <div class="dm-alert-banner">
+                    <span>{{ no_professor_offerings_list|length }} ارائه درسی هنوز استاد ندارند.</span>
+                </div>
+                <div class="en-table-wrap">
+                    <table class="en-table">
+                        <thead>
+                            <tr>
+                                <th>کد</th>
+                                <th>درس</th>
+                                <th>گروه</th>
+                                <th>دانشجو</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in no_professor_offerings_list %}
+                                <tr>
+                                    <td><span class="sc-code">{{ item.course.code }}</span></td>
+                                    <td><strong>{{ item.course.title }}</strong></td>
+                                    <td>{{ item.group_number }}</td>
+                                    <td>{{ item.active_students }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: var(--text-secondary); font-size: 0.85rem;">
+                    همه کلاس‌های ترم جاری دارای استاد هستند.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="portal-card">
+            <div class="card-section-header">
+                <h4>کلاس‌های دارای نمره‌نشده</h4>
+                <span class="announcement-tag">{{ ungraded_offerings_list|length }} کلاس</span>
+            </div>
+
+            {% if ungraded_offerings_list %}
+                <div class="en-table-wrap">
+                    <table class="en-table">
+                        <thead>
+                            <tr>
+                                <th>درس</th>
+                                <th>استاد</th>
+                                <th>نمره‌نشده</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in ungraded_offerings_list %}
+                                <tr>
+                                    <td><strong>{{ item.course.title }}</strong> <span class="sc-code">({{ item.group_number }})</span></td>
+                                    <td>
+                                        {% if item.professor %}
+                                            {{ item.professor.first_name }} {{ item.professor.last_name|default:item.professor.username }}
+                                        {% else %}
+                                            <span class="cap-badge full">بدون استاد</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.ungraded_students }} / {{ item.active_students }}</td>
+                                    <td>
+                                        <a href="{% url 'professor:grade_offering' item.id %}" class="dm-link-btn">ثبت نمره</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: var(--text-secondary); font-size: 0.85rem;">
+                    نمره همه دانشجویان کلاس‌های فعال ثبت شده است.
+                </p>
+            {% endif %}
+        </div>
+    </section>
+{% endif %}
 {% endblock %}

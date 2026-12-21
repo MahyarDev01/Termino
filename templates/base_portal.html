@@ -17,7 +17,6 @@
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <!-- منوی کناری دسکتاپ و کشویی موبایل (Sidebar) -->
     <aside class="portal-sidebar" id="portalSidebar">
         <div class="sidebar-brand">
             <div class="brand-logo">
@@ -43,7 +42,31 @@
                 <span>پروفایل کاربری</span>
             </a>
 
-            {% if request.user.role == 'professor' %}
+            {% if request.user.role == 'department_head' or request.user.is_superuser %}
+                <span class="nav-section-title">مدیریت گروه و آموزش</span>
+
+                <a href="{% url 'management:department_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'department_dashboard' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    <span>داشبورد مدیرگروه</span>
+                </a>
+
+                <a href="{% url 'management:registrar_desk' %}" class="nav-item {% if request.resolver_match.url_name == 'registrar_desk' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>میز کار آموزش</span>
+                </a>
+
+                <a href="{% url 'professor:my_courses' %}" class="nav-item {% if request.resolver_match.app_name == 'professor' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <span>کلاس‌ها و ثبت نمرات</span>
+                </a>
+            {% elif request.user.role == 'registrar' %}
+                <span class="nav-section-title">امور آموزشی</span>
+
+                <a href="{% url 'management:registrar_desk' %}" class="nav-item {% if request.resolver_match.url_name == 'registrar_desk' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>میز کار آموزش</span>
+                </a>
+            {% elif request.user.role == 'professor' %}
                 <span class="nav-section-title">پنل اساتید</span>
 
                 <a href="{% url 'professor:my_courses' %}" class="nav-item {% if request.resolver_match.app_name == 'professor' %}active{% endif %}">
@@ -83,7 +106,6 @@
         </div>
     </aside>
 
-    <!-- بخش اصلی صفحه -->
     <div class="portal-main">
         <header class="portal-header">
             <div class="header-right">
@@ -113,7 +135,6 @@
             </div>
         </header>
 
-        <!-- نوتیفیکیشن‌های شناور جنگو -->
         {% if messages %}
             <div class="toast-container" id="toastContainer">
                 {% for message in messages %}
@@ -133,20 +154,33 @@
             </div>
         {% endif %}
 
-        <!-- محتوای اختصاصی هر صفحه -->
         <main class="portal-content">
             {% block content %}{% endblock %}
         </main>
     </div>
 
-    <!-- نوار ناوبری پایین صفحه مخصوص موبایل (App-like Bottom Bar) -->
     <nav class="mobile-bottom-nav no-print" aria-label="منوی سریع موبایل">
         <a href="{% url 'home' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
             <span>داشبورد</span>
         </a>
 
-        {% if request.user.role == 'professor' %}
+        {% if request.user.role == 'department_head' or request.user.is_superuser %}
+            <a href="{% url 'management:department_dashboard' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'department_dashboard' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                <span>مدیرگروه</span>
+            </a>
+
+            <a href="{% url 'management:registrar_desk' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'registrar_desk' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <span>آموزش</span>
+            </a>
+        {% elif request.user.role == 'registrar' %}
+            <a href="{% url 'management:registrar_desk' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'registrar_desk' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <span>میز کار</span>
+            </a>
+        {% elif request.user.role == 'professor' %}
             <a href="{% url 'professor:my_courses' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'professor' %}active{% endif %}">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
                 <span>کلاس‌ها</span>
