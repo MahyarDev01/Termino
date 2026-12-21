@@ -20,8 +20,13 @@ def _get_enrollment_model():
 
 
 def _student_required_redirect(request):
-    if getattr(request.user, 'role', None) == 'professor' and not request.user.is_superuser:
-        messages.error(request, 'شما دسترسی به بخش انتخاب واحد ندارید؛ این بخش مخصوص دانشجویان است.')
+    role = getattr(request.user, 'role', None)
+    if role not in ('student', None) and not request.user.is_superuser:
+        messages.error(request, 'این بخش مخصوص دانشجویان است.')
+        if role == 'registrar':
+            return redirect('management:registrar_desk')
+        if role == 'department_head':
+            return redirect('management:department_dashboard')
         return redirect('professor:my_courses')
     return None
 
