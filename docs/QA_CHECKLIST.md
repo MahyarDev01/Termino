@@ -2,9 +2,9 @@
 
 - **تاریخ بررسی:** ۱۴۰۵/۱۰/۰۱
 - **بررسی‌کننده:** ثنا
-- **مرجع کد:** `develop` / `sana/07-role-guards-and-qa`
-- **تست خودکار:** `python3 manage.py test test.test_role_guards`
-  - [ ] همه تست‌ها با موفقیت اجرا شدند (OK)
+- **مرجع کد:** `develop`
+- **تست خودکار:** `python3 manage.py test test.test_core_phase7 test.test_role_guards -v 2`
+  - [x] همه تست‌ها با موفقیت اجرا شدند (OK — ۱۸ تست در ۵۰٫۷ ثانیه)
 
 ## ۱. ماتریس دسترسی مستقیم URL و ریدایرکت
 
@@ -12,12 +12,12 @@
 
 | نقش | مسیرهای مجاز (انتظار 200) | مسیرهای غیرمجاز (انتظار 302 + پیام خطا) | وضعیت |
 | :--- | :--- | :--- | :---: |
-| `student` | `/enrollment/`, `/enrollment/schedule/`, `/academics/transcript/`, `/finance/` | `/professor/courses/`, `/management/registrar/`, `/management/department/` | [ ] |
-| `professor` | `/professor/courses/` | `/enrollment/`, `/enrollment/schedule/`, `/academics/transcript/`, `/finance/`, `/management/registrar/`, `/management/department/` | [ ] |
-| `registrar` | `/management/registrar/` | `/enrollment/`, `/enrollment/schedule/`, `/academics/transcript/`, `/finance/`, `/professor/courses/`, `/management/department/` | [ ] |
-| `department_head` | `/management/department/`, `/management/registrar/`, `/professor/courses/` | `/enrollment/`, `/enrollment/schedule/`, `/academics/transcript/`, `/finance/` | [ ] |
-| `superuser` | `/management/department/`, `/management/registrar/`, `/professor/courses/` | — | [ ] |
-| کاربر واردنشده | — | همه مسیرهای بالا (ریدایرکت به `/accounts/login/`) | [ ] |
+| `student` | `/enrollment/`, `/enrollment/schedule/`, `/advisor/`, `/academics/transcript/`, `/finance/` | `/professor/courses/`, `/management/registrar/`, `/management/department/` | [x] |
+| `professor` | `/professor/courses/` | `/enrollment/`, `/enrollment/schedule/`, `/advisor/`, `/academics/transcript/`, `/finance/`, `/management/registrar/`, `/management/department/` | [x] |
+| `registrar` | `/management/registrar/` | `/enrollment/`, `/enrollment/schedule/`, `/advisor/`, `/academics/transcript/`, `/finance/`, `/professor/courses/`, `/management/department/` | [x] |
+| `department_head` | `/management/department/`, `/management/registrar/`, `/professor/courses/` | `/enrollment/`, `/enrollment/schedule/`, `/advisor/`, `/academics/transcript/`, `/finance/` | [x] |
+| `superuser` | `/management/department/`, `/management/registrar/`, `/professor/courses/` | — | [x] |
+| کاربر واردنشده | — | همه مسیرهای بالا (ریدایرکت به `/accounts/login/`) | [x] |
 
 ### ۱-۲. ماتریس مسیر در برابر نقش
 
@@ -25,6 +25,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | `/enrollment/` | 200 | 302 | 302 | 302 | — |
 | `/enrollment/schedule/` | 200 | 302 | 302 | 302 | — |
+| `/advisor/` | 200 | 302 | 302 | 302 | — |
 | `/academics/transcript/` | 200 | 302 | 302 | 302 | — |
 | `/finance/` | 200 | 302 | 302 | 302 | — |
 | `/professor/courses/` | 302 | 200 | 302 | 200 | 200 |
@@ -35,16 +36,16 @@
 
 | مسیر غیرمجاز | مقصد ریدایرکت | پیام خطا (Toast) | وضعیت |
 | :--- | :--- | :--- | :---: |
-| `/management/registrar/` | استاد: `/professor/courses/` — بقیه نقش‌ها: `/` | شما مجوز دسترسی به میز کار آموزش را ندارید. | [ ] |
-| `/management/department/` | استاد: `/professor/courses/` — بقیه نقش‌ها: `/` | شما مجوز دسترسی به پنل مدیرگروه را ندارید. | [ ] |
-| `/professor/courses/` | `/` | شما مجوز دسترسی به پنل اساتید را ندارید. | [ ] |
-| مسیرهای دانشجو (انتخاب واحد، برنامه هفتگی، کارنامه، امور مالی) | صفحه اصلی همان نقش: استاد `/professor/courses/`، مسئول آموزش `/management/registrar/`، مدیرگروه `/management/department/` (یا `/`) | پیام خطای دسترسی | [ ] |
+| `/management/registrar/` | استاد: `/professor/courses/` — بقیه نقش‌ها: `/` | شما مجوز دسترسی به میز کار آموزش را ندارید. | [x] |
+| `/management/department/` | استاد: `/professor/courses/` — بقیه نقش‌ها: `/` | شما مجوز دسترسی به پنل مدیرگروه را ندارید. | [x] |
+| `/professor/courses/` | `/` | شما مجوز دسترسی به پنل اساتید را ندارید. | [x] |
+| مسیرهای دانشجو (انتخاب واحد، دستیار، برنامه هفتگی، کارنامه، امور مالی) | صفحه اصلی همان نقش: استاد `/professor/courses/`، مسئول آموزش `/management/registrar/`، مدیرگروه `/management/department/` (یا `/`) | پیام خطای دسترسی | [x] |
 
 ### ۱-۴. سوپریوزر و عدم تداخل با گاردها
 
-- [ ] سوپریوزر با نقش پیش‌فرض (`student`) به `/management/registrar/` و `/management/department/` و `/professor/courses/` دسترسی دارد.
-- [ ] سوپریوزر با نقش `professor` به `/management/registrar/` ریدایرکت نمی‌شود و صفحه با کد 200 باز می‌شود.
-- [ ] هیچ پیام خطایی برای سوپریوزر در مسیرهای مدیریتی نمایش داده نمی‌شود.
+- [x] سوپریوزر با نقش پیش‌فرض (`student`) به `/management/registrar/` و `/management/department/` و `/professor/courses/` دسترسی دارد.
+- [x] سوپریوزر با نقش `professor` به `/management/registrar/` ریدایرکت نمی‌شود و صفحه با کد 200 باز می‌شود.
+- [x] هیچ پیام خطایی برای سوپریوزر در مسیرهای مدیریتی نمایش داده نمی‌شود.
 
 ## ۲. رابط کاربری، منوها و ریسپانسیو
 
@@ -52,14 +53,14 @@
 
 | نقش | لینک‌های سایدبار | لینک‌های نوار پایین موبایل | وضعیت |
 | :--- | :--- | :--- | :---: |
-| `student` | داشبورد، پروفایل، انتخاب واحد، برنامه هفتگی، کارنامه و نمرات، امور مالی و شهریه | داشبورد، انتخاب واحد، برنامه هفتگی، پروفایل | [ ] |
-| `professor` | داشبورد، پروفایل، کلاس‌ها و ثبت نمرات | داشبورد، کلاس‌ها، پروفایل | [ ] |
-| `registrar` | داشبورد، پروفایل، میز کار آموزش | داشبورد، میز کار، پروفایل | [ ] |
-| `department_head` | داشبورد، پروفایل، داشبورد مدیرگروه، میز کار آموزش، کلاس‌ها و ثبت نمرات | داشبورد، مدیرگروه، آموزش، پروفایل | [ ] |
-| `superuser` | مانند `department_head` | مانند `department_head` | [ ] |
+| `student` | داشبورد، پروفایل، انتخاب واحد، برنامه هفتگی، کارنامه و نمرات، امور مالی و شهریه، دستیار انتخاب واحد | داشبورد، انتخاب واحد، برنامه هفتگی، دستیار، پروفایل | [x] |
+| `professor` | داشبورد، پروفایل، کلاس‌ها و ثبت نمرات | داشبورد، کلاس‌ها، پروفایل | [x] |
+| `registrar` | داشبورد، پروفایل، میز کار آموزش | داشبورد، میز کار، پروفایل | [x] |
+| `department_head` | داشبورد، پروفایل، داشبورد مدیرگروه، میز کار آموزش، کلاس‌ها و ثبت نمرات | داشبورد، مدیرگروه، آموزش، پروفایل | [x] |
+| `superuser` | مانند `department_head` | مانند `department_head` | [x] |
 
-- [ ] سایدبار دسکتاپ برای هر ۴ نقش و `superuser` فقط لینک‌های مجاز را نشان می‌دهد.
-- [ ] لینک‌های غیرمجاز هر نقش در سایدبار و نوار پایین موبایل اصلاً وجود ندارند.
+- [x] سایدبار دسکتاپ برای هر ۴ نقش و `superuser` فقط لینک‌های مجاز را نشان می‌دهد.
+- [x] لینک‌های غیرمجاز هر نقش در سایدبار و نوار پایین موبایل اصلاً وجود ندارند.
 - [ ] لینک «خروج از سامانه» در سایدبار برای همه نقش‌ها کار می‌کند.
 - [ ] در عرض بیشتر از ۹۰۰px نوار پایین موبایل نمایش داده نمی‌شود و سایدبار ثابت است.
 - [ ] در عرض ۹۰۰px و کمتر سایدبار مخفی است، دکمه منو (☰) آن را باز می‌کند و کلیک روی پس‌زمینه یا دکمه × آن را می‌بندد.
@@ -79,6 +80,7 @@
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | پروفایل | `/accounts/profile/` | [ ] | [ ] | [ ] | [ ] |
 | انتخاب واحد | `/enrollment/` | [ ] | [ ] | [ ] | [ ] |
+| دستیار انتخاب واحد | `/advisor/` | [ ] | [ ] | [ ] | [ ] |
 | برنامه هفتگی | `/enrollment/schedule/` | [ ] | [ ] | [ ] | [ ] |
 | کارنامه | `/academics/transcript/` | [ ] | [ ] | [ ] | [ ] |
 | امور مالی | `/finance/` | [ ] | [ ] | [ ] | [ ] |
@@ -105,6 +107,7 @@
 | :--- | :---: | :---: | :---: |
 | پروفایل | [ ] | [ ] | [ ] |
 | انتخاب واحد | [ ] | [ ] | [ ] |
+| دستیار انتخاب واحد | [ ] | [ ] | [ ] |
 | برنامه هفتگی و چاپ | [ ] | [ ] | [ ] |
 | کارنامه | [ ] | [ ] | [ ] |
 | امور مالی | [ ] | [ ] | [ ] |
@@ -114,15 +117,15 @@
 
 ## ۴. پیام‌ها (Toast)
 
-- [ ] پیام خطای عدم دسترسی بعد از ریدایرکت به صورت Toast نمایش داده می‌شود.
+- [x] پیام خطای عدم دسترسی بعد از ریدایرکت به صورت Toast نمایش داده می‌شود.
 - [ ] پیام‌های موفقیت و خطای فرم‌ها بعد از ریدایرکت (الگوی PRG) نمایش داده می‌شوند.
-- [ ] با رفرش صفحه، پیام تکرار نمی‌شود.
+- [x] با رفرش صفحه، پیام تکرار نمی‌شود.
 - [ ] Toast بعد از حدود ۴٫۵ ثانیه خودکار بسته می‌شود و دکمه × آن را فوراً می‌بندد.
 - [ ] Toast در موبایل کل عرض صفحه را می‌گیرد و بیرون از صفحه نمی‌زند.
 
 ## ۵. نتیجه نهایی
 
-- [ ] تست خودکار نقش‌ها بدون خطا اجرا شد.
+- [x] تست خودکار نقش‌ها بدون خطا اجرا شد.
 - [ ] ماتریس دسترسی به‌صورت دستی برای ۴ نقش و سوپریوزر تأیید شد.
 - [ ] ریسپانسیو موبایل و تم شب/روز تأیید شد.
 - [ ] مورد باز یا ایراد اصلاح‌نشده‌ای باقی نمانده است.
