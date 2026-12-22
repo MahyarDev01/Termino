@@ -119,8 +119,8 @@ python3 manage.py test test.test_core_phase7 test.test_role_guards -v 2
 
 ## 👥 تیم توسعه
 
-| عضو تیم | نقش در پروژه | گیت‌هاب |
-| :--- | :--- | :--- |
+| عضو تیم | گیت‌هاب |
+| :--- | :--- |
 | **مهیار** | [@MahyarDev01](https://github.com/MahyarDev01) |
 | **آدرینا** | [@AdriinaAbdollahi](https://github.com/AdriinaAbdollahi) |
 | **ثنا** | [@saanarezaei](https://github.com/saanarezaei) |
