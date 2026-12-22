@@ -312,6 +312,10 @@ def build_schedule_suggestions(student, term, prefs: AdvisorPreferences, max_sug
 
         groups_by_course.setdefault(course.id, []).append(offering)
 
+    # اگر هر کدام از دروس اجباری در گزینه‌های معتبر نباشد، سریع برگرد
+    if not prefs.must_have_course_ids.issubset(set(groups_by_course.keys())):
+        return []
+
     prereq_depths = _compute_prereq_depths(course_prereqs)
 
     # مرتب‌سازی دروس: ابتدا دروس اجباری (must_have)، سپس عمق پیش‌نیاز
@@ -336,7 +340,7 @@ def build_schedule_suggestions(student, term, prefs: AdvisorPreferences, max_sug
     candidates_scored: list[tuple[int, int, str, dict, list[CourseOffering]]] = []
 
     def backtrack(idx: int, chosen: list[CourseOffering], chosen_courses: set[int], credits_sum: int):
-        if len(candidates_scored) >= 450:
+        if len(candidates_scored) >= 600 and len(chosen) >= 2:
             return
         if chosen and required_must_have.issubset(chosen_courses):
             if needed_credits == 0 or credits_sum >= max(1, needed_credits - 4):
