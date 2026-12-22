@@ -1,0 +1,270 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% block title %}پرتال آموزشی{% endblock %} | ترمینو</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="{% static 'css/portal.css' %}?v=4">
+    {% block extra_css %}{% endblock %}
+    <script>
+        const savedTheme = localStorage.getItem('termino-theme') || localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="portal-sidebar" id="portalSidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">
+                <img src="{% static 'image/logo.png' %}" alt="لوگوی ترمینو">
+            </div>
+            <div class="brand-info">
+                <h1>پرتال ترمینو</h1>
+                <span>سامانه جامع دانشگاهی</span>
+            </div>
+            <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="بستن منو">&times;</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-section-title">منوی اصلی</span>
+
+            <a href="{% url 'home' %}" class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                <span>داشبورد</span>
+            </a>
+
+            <a href="{% url 'accounts:profile' %}" class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>پروفایل کاربری</span>
+            </a>
+
+            {% if request.user.role == 'department_head' or request.user.is_superuser %}
+                <span class="nav-section-title">مدیریت گروه و آموزش</span>
+
+                <a href="{% url 'management:department_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'department_dashboard' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    <span>داشبورد مدیرگروه</span>
+                </a>
+
+                <a href="{% url 'management:registrar_desk' %}" class="nav-item {% if request.resolver_match.url_name == 'registrar_desk' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>میز کار آموزش</span>
+                </a>
+
+                <a href="{% url 'professor:my_courses' %}" class="nav-item {% if request.resolver_match.app_name == 'professor' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <span>کلاس‌ها و ثبت نمرات</span>
+                </a>
+            {% elif request.user.role == 'registrar' %}
+                <span class="nav-section-title">امور آموزشی</span>
+
+                <a href="{% url 'management:registrar_desk' %}" class="nav-item {% if request.resolver_match.url_name == 'registrar_desk' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>میز کار آموزش</span>
+                </a>
+            {% elif request.user.role == 'professor' %}
+                <span class="nav-section-title">پنل اساتید</span>
+
+                <a href="{% url 'professor:my_courses' %}" class="nav-item {% if request.resolver_match.app_name == 'professor' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <span>کلاس‌ها و ثبت نمرات</span>
+                </a>
+            {% else %}
+                <span class="nav-section-title">امور آموزشی و مالی</span>
+
+                <a href="{% url 'enrollment:select_courses' %}" class="nav-item {% if request.resolver_match.url_name == 'select_courses' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    <span>انتخاب واحد</span>
+                </a>
+
+                <a href="{% url 'enrollment:schedule' %}" class="nav-item {% if request.resolver_match.url_name == 'schedule' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                    <span>برنامه هفتگی</span>
+                </a>
+
+                <a href="{% url 'academics:transcript' %}" class="nav-item {% if request.resolver_match.url_name == 'transcript' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    <span>کارنامه و نمرات</span>
+                </a>
+
+                <a href="{% url 'finance:wallet' %}" class="nav-item {% if request.resolver_match.url_name == 'wallet' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                    <span>امور مالی و شهریه</span>
+                </a>
+
+                <a href="{% url 'advisor:home' %}" class="nav-item {% if request.resolver_match.app_name == 'advisor' %}active{% endif %}">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-5.1 3.7L16.8 20 12 16.4 7.2 20l1.9-6.3L4 10l6.1-1.2z"/></svg>
+                    <span>دستیار انتخاب واحد</span>
+                </a>
+
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'accounts:logout' %}" class="nav-item logout-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                <span>خروج از سامانه</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="portal-main">
+        <header class="portal-header">
+            <div class="header-right">
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="باز کردن منو">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                </button>
+                <div class="header-logo-mobile">
+                    <img src="{% static 'image/logo.png' %}" alt="ترمینو">
+                </div>
+                <h2 class="page-heading">{% block page_title %}داشبورد{% endblock %}</h2>
+            </div>
+
+            <div class="header-left">
+                <button type="button" class="theme-btn" id="portalThemeToggle" title="تغییر تم شب و روز">
+                    <span id="themeIcon">☀️</span>
+                </button>
+
+                <a href="{% url 'accounts:profile' %}" class="user-chip">
+                    <div class="user-avatar">
+                        {{ request.user.first_name|default:request.user.username|slice:":1" }}
+                    </div>
+                    <div class="user-meta">
+                        <span class="user-name">{{ request.user.first_name }} {{ request.user.last_name|default:request.user.username }}</span>
+                        <span class="user-role">{{ request.user.get_role_display }} • {{ request.user.username }}</span>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        {% if messages %}
+            <div class="toast-container" id="toastContainer">
+                {% for message in messages %}
+                    <div class="toast toast-{{ message.tags }}" role="alert">
+                        <div class="toast-content">
+                            <span>
+                                {% if 'error' in message.tags %}❌
+                                {% elif 'success' in message.tags %}✅
+                                {% elif 'warning' in message.tags %}⚠️
+                                {% else %}ℹ️{% endif %}
+                            </span>
+                            <span>{{ message }}</span>
+                        </div>
+                        <button type="button" class="toast-close" onclick="dismissToast(this.parentElement)">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <main class="portal-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <nav class="mobile-bottom-nav no-print" aria-label="منوی سریع موبایل">
+        <a href="{% url 'home' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            <span>داشبورد</span>
+        </a>
+
+        {% if request.user.role == 'department_head' or request.user.is_superuser %}
+            <a href="{% url 'management:department_dashboard' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'department_dashboard' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                <span>مدیرگروه</span>
+            </a>
+
+            <a href="{% url 'management:registrar_desk' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'registrar_desk' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <span>آموزش</span>
+            </a>
+        {% elif request.user.role == 'registrar' %}
+            <a href="{% url 'management:registrar_desk' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'registrar_desk' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                <span>میز کار</span>
+            </a>
+        {% elif request.user.role == 'professor' %}
+            <a href="{% url 'professor:my_courses' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'professor' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span>کلاس‌ها</span>
+            </a>
+        {% else %}
+            <a href="{% url 'enrollment:select_courses' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'select_courses' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span>انتخاب واحد</span>
+            </a>
+
+            <a href="{% url 'enrollment:schedule' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'schedule' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                <span>برنامه هفتگی</span>
+            </a>
+
+            <a href="{% url 'advisor:home' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'advisor' %}active{% endif %}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-5.1 3.7L16.8 20 12 16.4 7.2 20l1.9-6.3L4 10l6.1-1.2z"/></svg>
+                <span>دستیار</span>
+            </a>
+
+
+        {% endif %}
+
+        <a href="{% url 'accounts:profile' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>پروفایل</span>
+        </a>
+    </nav>
+
+    <script>
+        const themeToggleBtn = document.getElementById('portalThemeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+        updateThemeIcon(document.documentElement.getAttribute('data-theme'));
+
+        themeToggleBtn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('termino-theme', next);
+            localStorage.setItem('theme', next);
+            updateThemeIcon(next);
+        });
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+        const portalSidebar = document.getElementById('portalSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        function openMobileMenu() {
+            portalSidebar.classList.add('open');
+            sidebarOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenu() {
+            portalSidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        mobileMenuBtn.addEventListener('click', openMobileMenu);
+        sidebarCloseBtn.addEventListener('click', closeMobileMenu);
+        sidebarOverlay.addEventListener('click', closeMobileMenu);
+
+        function dismissToast(toastEl) {
+            if (!toastEl || toastEl.classList.contains('hide')) return;
+            toastEl.classList.add('hide');
+            setTimeout(() => toastEl.remove(), 350);
+        }
+
+        document.querySelectorAll('#toastContainer .toast').forEach((toast, index) => {
+            setTimeout(() => dismissToast(toast), 4500 + (index * 400));
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,355 @@
+{% extends 'base_portal.html' %}
+
+{% block title %}دستیار هوشمند انتخاب واحد{% endblock %}
+{% block page_title %}دستیار هوشمند انتخاب واحد{% endblock %}
+
+{% block extra_css %}
+<style>
+    .adv-card-head { margin-bottom: 1rem; }
+    .adv-card-head h3 { font-size: 1.05rem; margin-bottom: 0.25rem; }
+    .adv-card-head p { color: var(--text-secondary); font-size: 0.84rem; }
+
+    .adv-hint-banner {
+        padding: 0.7rem 0.95rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-body);
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+    }
+
+    .adv-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .adv-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .adv-field label {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.4rem;
+    }
+    .adv-input, .adv-select-multi {
+        width: 100%;
+        padding: 0.62rem 0.78rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-body);
+        color: var(--text-primary);
+        font-size: 0.84rem;
+    }
+    .adv-select-multi { min-height: 112px; }
+
+    .adv-days {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 1rem;
+    }
+    .adv-day-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.42rem 0.72rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-body);
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+    .adv-day-chip input { accent-color: var(--primary); }
+
+    .adv-checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.15rem;
+    }
+    .adv-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.84rem;
+        cursor: pointer;
+    }
+    .adv-check input { accent-color: var(--primary); }
+
+    .adv-btn {
+        padding: 0.68rem 1.25rem;
+        border-radius: 9px;
+        border: none;
+        background: var(--primary);
+        color: #fff;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .adv-btn:hover { background: var(--primary-hover); }
+
+    .adv-suggestions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.15rem;
+        margin-top: 1.25rem;
+    }
+    .adv-plan-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.45rem;
+    }
+    .adv-score {
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(139, 92, 246, 0.16);
+        color: var(--primary-light);
+        font-size: 0.8rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .adv-reason {
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        line-height: 1.7;
+        margin-bottom: 0.75rem;
+    }
+    .adv-breakdown {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-bottom: 0.85rem;
+    }
+    .adv-chip {
+        font-size: 0.72rem;
+        padding: 0.2rem 0.55rem;
+        border-radius: 6px;
+        background: var(--bg-body);
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+    }
+    .adv-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 0.9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+    .adv-item {
+        padding: 0.58rem 0.72rem;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-body);
+        font-size: 0.82rem;
+    }
+    .adv-item-meta { color: var(--text-secondary); font-size: 0.74rem; margin-top: 0.2rem; }
+
+    .adv-grid-mini {
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.55rem 0.7rem;
+        background: var(--bg-body);
+        margin-bottom: 0.95rem;
+        font-size: 0.76rem;
+    }
+    .adv-grid-row {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.28rem 0;
+        border-bottom: 1px dashed var(--border-color);
+    }
+    .adv-grid-row:last-child { border-bottom: none; }
+    .adv-grid-day { width: 64px; font-weight: 700; color: var(--primary-light); flex-shrink: 0; }
+
+    @media (max-width: 900px) {
+        .adv-form-grid, .adv-filter-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if not active_term %}
+    <div class="portal-card">
+        <h3>ترم فعالی تعریف نشده است</h3>
+        <p style="color: var(--text-secondary); margin-top: 0.4rem;">برای دریافت برنامه پیشنهادی، ابتدا یک ترم فعال تنظیم کنید.</p>
+    </div>
+{% else %}
+    <div class="portal-card">
+        <div class="adv-card-head">
+            <h3>ترجیحات و قیود انتخاب واحد — {{ active_term.name }}</h3>
+            <p>موتور جست‌وجوی عقب‌گرد با حفظ همه گروه‌های معتبر، پیش‌نیازها، تداخل کلاس/امتحان و فیلترهای شما را بررسی می‌کند.</p>
+        </div>
+
+        {% if gpa_hint is not None %}
+            <div class="adv-hint-banner">
+                معدل ثبت‌شده فعلی شما: <strong>{{ gpa_hint }}</strong> • سقف پیشنهادی این سامانه: <strong>{{ max_credits_hint }} واحد</strong>
+            </div>
+        {% endif %}
+
+        <form method="GET" action="{% url 'advisor:home' %}">
+            <input type="hidden" name="submitted" value="1">
+
+            <div class="adv-form-grid">
+                <div class="adv-field">
+                    <label for="targetCredits">تعداد واحد هدف (کل ترم)</label>
+                    <input id="targetCredits" name="target_credits" type="number" min="3" max="24"
+                           value="{{ prefs.target_credits }}" class="adv-input">
+                </div>
+
+                <div class="adv-field">
+                    <label for="timeSlot">بازه زمانی ترجیحی</label>
+                    <select id="timeSlot" name="time_slot" class="adv-input">
+                        <option value="any" {% if prefs.time_slot == 'any' %}selected{% endif %}>فرقی ندارد</option>
+                        <option value="morning" {% if prefs.time_slot == 'morning' %}selected{% endif %}>صبح (قبل از ۱۲:۳۰)</option>
+                        <option value="afternoon" {% if prefs.time_slot == 'afternoon' %}selected{% endif %}>عصر (۱۲:۳۰ به بعد)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="adv-field">
+                <label>روزهای محبوب حضور در دانشگاه</label>
+                <div class="adv-days">
+                    {% for code, label, checked in day_options %}
+                        <label class="adv-day-chip">
+                            <input type="checkbox" name="preferred_days" value="{{ code }}" {% if checked %}checked{% endif %}>
+                            <span>{{ label }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="adv-filter-grid">
+                <div class="adv-field">
+                    <label for="mustHave">دروس اجباری (قفل‌شده)</label>
+                    <select id="mustHave" name="must_have_courses" multiple class="adv-select-multi">
+                        {% for c in courses %}
+                            <option value="{{ c.pk }}" {% if c.pk in prefs.must_have_course_ids %}selected{% endif %}>
+                                {{ c.code }} — {{ c.title }} ({{ c.credits }}واحد)
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="adv-field">
+                    <label for="excludedCourses">حذف درس‌های ناخواسته</label>
+                    <select id="excludedCourses" name="excluded_courses" multiple class="adv-select-multi">
+                        {% for c in courses %}
+                            <option value="{{ c.pk }}" {% if c.pk in prefs.excluded_course_ids %}selected{% endif %}>
+                                {{ c.code }} — {{ c.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="adv-field">
+                    <label for="excludedProfs">حذف استادهای ناخواسته</label>
+                    <select id="excludedProfs" name="excluded_professors" multiple class="adv-select-multi">
+                        {% for p in professors %}
+                            <option value="{{ p.pk }}" {% if p.pk in prefs.excluded_professor_ids %}selected{% endif %}>
+                                {{ p.get_full_name|default:p.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="adv-checks">
+                <label class="adv-check">
+                    <input type="checkbox" name="prioritize_prereqs" value="1" {% if prefs.prioritize_prereqs %}checked{% endif %}>
+                    <span>اولویت دادن به زنجیره پیش‌نیازها</span>
+                </label>
+                <label class="adv-check">
+                    <input type="checkbox" name="avoid_gaps" value="1" {% if prefs.avoid_gaps %}checked{% endif %}>
+                    <span>کاهش فاصله خالی بین کلاس‌ها</span>
+                </label>
+            </div>
+
+            <button type="submit" class="adv-btn">محاسبه و پیشنهاد برنامه هوشمند</button>
+        </form>
+    </div>
+
+    {% if has_submitted %}
+        {% if suggestions %}
+            <section class="adv-suggestions">
+                {% for plan in suggestions %}
+                    <div class="portal-card">
+                        <div class="adv-plan-top">
+                            <h4>{{ plan.title }}</h4>
+                            <span class="adv-score">{{ plan.score }} / ۱۰۰</span>
+                        </div>
+                        <p class="adv-reason">{{ plan.reason }}</p>
+
+                        <div class="adv-breakdown">
+                            <span class="adv-chip">واحد: {{ plan.breakdown.credits }}/۳۰</span>
+                            <span class="adv-chip">روز: {{ plan.breakdown.days }}/۲۵</span>
+                            <span class="adv-chip">بازه: {{ plan.breakdown.slot }}/۱۵</span>
+                            <span class="adv-chip">پیش‌نیاز: {{ plan.breakdown.prereqs }}/۱۲</span>
+                            <span class="adv-chip">فاصله: {{ plan.breakdown.gaps }}/۸</span>
+                            <span class="adv-chip">امتحان: {{ plan.breakdown.exams }}/۱۰</span>
+                        </div>
+
+                        <ul class="adv-list">
+                            {% for item in plan.offerings %}
+                                <li class="adv-item">
+                                    <strong>{{ item.course.title }}</strong> ({{ item.course.credits }} واحد • گروه {{ item.group_number }})
+                                    <div class="adv-item-meta">
+                                        {{ item.get_days_display }}
+                                        {% if item.start_time and item.end_time %}
+                                            • {{ item.start_time|time:"H:i" }}–{{ item.end_time|time:"H:i" }}
+                                        {% endif %}
+                                        {% if item.professor %}
+                                            • {{ item.professor.get_full_name|default:item.professor.username }}
+                                        {% endif %}
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+
+                        {% if plan.mini_grid %}
+                            <div class="adv-grid-mini">
+                                {% for row in plan.mini_grid %}
+                                    <div class="adv-grid-row">
+                                        <span class="adv-grid-day">{{ row.day }}</span>
+                                        <div>
+                                            {% for slot in row.items %}
+                                                <div>{{ slot.title }} (گروه {{ slot.group }}){% if slot.time %} — {{ slot.time }}{% endif %}</div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <form method="POST" action="{% url 'advisor:home' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="apply">
+                            {% for item in plan.offerings %}
+                                <input type="hidden" name="offering_ids" value="{{ item.pk }}">
+                            {% endfor %}
+                            <button type="submit" class="adv-btn" style="width: 100%;">
+                                اعمال یک‌کلیکی ({{ plan.combo_credits }} واحد جدید)
+                            </button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </section>
+        {% else %}
+            <div class="portal-card" style="margin-top: 1.25rem;">
+                <h4>برنامه ترکیبی سازگاری یافت نشد</h4>
+                <p style="color: var(--text-secondary); margin-top: 0.4rem;">
+                    تعداد دروس اجباری یا فیلترهای حذف را کمتر کنید و دوباره امتحان کنید.
+                </p>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endif %}
+{% endblock %}
