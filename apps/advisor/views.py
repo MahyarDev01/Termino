@@ -72,7 +72,8 @@ def advisor_view(request):
             messages.error(request, 'بازه انتخاب واحد این ترم بسته است.')
             return redirect('advisor:home')
 
-        offering_ids = [int(pk) for pk in request.POST.getlist('offering_ids') if pk.isdigit()]
+        raw_ids = request.POST.getlist('offering_ids')
+        offering_ids = list(dict.fromkeys(int(pk) for pk in raw_ids if pk.isdigit()))
         offerings = list(
             CourseOffering.objects.filter(pk__in=offering_ids, term=active_term).select_related('course')
         )

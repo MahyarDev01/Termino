@@ -202,10 +202,11 @@
                 <span>برنامه هفتگی</span>
             </a>
 
-            <a href="{% url 'advisor:home' %}" class="nav-item {% if request.resolver_match.app_name == 'advisor' %}active{% endif %}">
+            <a href="{% url 'advisor:home' %}" class="bottom-nav-item {% if request.resolver_match.app_name == 'advisor' %}active{% endif %}">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10l-5.1 3.7L16.8 20 12 16.4 7.2 20l1.9-6.3L4 10l6.1-1.2z"/></svg>
-                <span>دستیار انتخاب واحد</span>
+                <span>دستیار</span>
             </a>
+
 
         {% endif %}
 

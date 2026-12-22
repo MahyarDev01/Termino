@@ -13,6 +13,7 @@ STUDENT_ROUTES = (
     'enrollment:schedule',
     'academics:transcript',
     'finance:wallet',
+    'advisor:home',
 )
 PROFESSOR_ROUTES = ('professor:my_courses',)
 REGISTRAR_ROUTES = ('management:registrar_desk',)
@@ -49,7 +50,7 @@ SIDEBAR_LINKS = {
     'superuser': ADMIN_LINKS,
 }
 BOTTOM_NAV_LINKS = {
-    'student': ('enrollment:select_courses', 'enrollment:schedule'),
+    'student': ('enrollment:select_courses', 'enrollment:schedule', 'advisor:home'),
     'professor': PROFESSOR_ROUTES,
     'registrar': REGISTRAR_ROUTES,
     'department_head': DEPARTMENT_ROUTES + REGISTRAR_ROUTES,
@@ -58,7 +59,6 @@ BOTTOM_NAV_LINKS = {
 
 
 def visit(user, route_name):
-
     client = Client()
     if user is not None:
         client.force_login(user)
@@ -71,7 +71,6 @@ def error_messages(response):
 
 
 def expected_redirects(role, route_name):
-
     home = reverse('home')
     professor_home = reverse('professor:my_courses')
 
